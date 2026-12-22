@@ -153,6 +153,10 @@ plein(S){
  put(A,person({coat:'#1d1d20',legs:'#1d1d20',hair:'#1d1d20',s:1.13,wide:1.35}),30.2,16.6,-1.6);
  A.tet=put(A,person({coat:'#8d3f2a',legs:'#3b3a36',hair:'#a5834f',s:1.42,wide:1.35}),21.2,-10,1);A.tet.visible=false;
  for(const[a,b,r]of[[13,9,2],[8,-5,1],[-12,20,.5],[20,20,3],[26,3,4],[2,22,2],[-14,-6,1]]){const q=person({coat:['#33404a','#5c4433','#454b3c','#2b2a26'][rnd()*4|0],hat:rnd()<.5,skirt:rnd()<.4?'#33312c':0});put(A,q,a,b,r);A.wall(a,b,.5,.5)}
+ // zuster Ans en de sinaasappels
+ put(A,person({coat:'#e6e0cd',skirt:'#5d7f8a',hair:'#8d7a5b'}),12.6,3.4,-.6);A.use('ans',12.6,3.4,{label:'Zuster Ans'});
+ A.sin=[];[[17.9,-4.6,.15],[29.6,3.6,.75],[-5.6,13.2,.15],[9.4,-10.2,.15]].forEach(([a,b,y],i)=>{const g=new T.Group,o=M(new T.SphereGeometry(.23,12,10),mat('#e8821e'),0,y+.1,0),l=M(new T.SphereGeometry(.07,6,5),mat('#3f6b3d'),.03,y+.33,0);l.scale.set(1.7,.5,1);g.add(o,l);
+  if(y>.5){const k=box(.9,.7,.7,mat('#b39a63',{plank:1}));k.position.y=.35;A.add(k,a,.35,b)}A.add(g,a,0,b);A.sin.push(A.use('sin'+i,a,b,{label:'Sinaasappel pakken',y:y+.2,r:2,g}))});
  // deuren
  A.use('droog',5.5,-17.7,{label:'De Ouwe Droog in',r:2.2,go:1});A.use('super',30.8,-1.5,{label:'De Tuinen in',r:2.6,go:1});A.use('teejater',30.8,14.3,{label:"'t Teejater in",r:2.4,go:1});
  A.use('college',15,27.7,{label:'Westland College',r:2.8});A.use('raket',23.3,-9.9,{label:'Loket van De Raket',r:2.8});

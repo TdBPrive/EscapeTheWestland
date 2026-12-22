@@ -31,7 +31,7 @@ async function go(id,at){busy++;await fade(1);enter(id,at);await wait(.1);await 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 function refresh(){
  $('goal').textContent=goal(S);$('stamps').innerHTML=[['werk','W'],['familie','V'],['feest','F']].map(([k,l])=>`<i class="${S[k]?'on':''}">${l}</i>`).join('');$('stamps').hidden=!S.form;
- const b=[];if(S.form)b.push('Uitreisformulier');if(S.trossen&&!S.werk)b.push(`Trossen: ${S.trossen} van 6`);if(S.water==1)b.push('Glas water');if(S.kaart&&!S.shirt)b.push('Volle spaarkaart');if(S.shirt)b.push('Net bloesje');if(S.bandje&&!S.feest)b.push('Teejater-bandje');if(S.sleutel)b.push('Sleutel van De Raket');
+ const b=[];if(S.form)b.push('Uitreisformulier');if(S.trossen&&!S.werk)b.push(`Trossen: ${S.trossen} van 6`);if(S.water==1)b.push('Glas water');if(S.sap==1)b.push(`Sinaasappels: ${S.sin.length} van 4`);if(S.kaart&&!S.shirt)b.push('Volle spaarkaart');if(S.shirt)b.push('Net bloesje');if(S.bandje&&!S.feest)b.push('Teejater-bandje');if(S.sleutel)b.push('Sleutel van De Raket');
  $('bag').replaceChildren(...b.map(t=>Object.assign(document.createElement('span'),{textContent:t})));
  for(const a of Object.values(areas))story.dress?.(a,S);
  if(area)tune();save();
@@ -111,7 +111,7 @@ function frame(dt){
  clock+=dt;if(!busy){move(dt);S.tijd+=dt}
  for(const f of area.upd)f(clock);
  if(cine)cine(dt,clock);else{cam.position.set(pos.x,1.68+Math.sin(walk*3.7)*.028,pos.z);cam.rotation.set(pit,yaw,0)}
- cam.updateMatrixWorld();oil.u.time.value=clock;hud();
+ cam.updateMatrixWorld();oil.u.time.value=clock;oil.u.mad.value=S.sap==1?1.1:area.mad?.45:0;hud();
 }
 function loop(t){if(!G.stop)requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);
  if(!document.hidden&&t-last<500){acc+=t-last;fr++;if(fr>=70){const f=fr*1000/acc;if(f<34&&qual>.35){qual*=.78;size()}acc=fr=0}}last=t;

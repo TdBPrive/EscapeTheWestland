@@ -1,9 +1,10 @@
 // Het verhaal. Alle personages zijn verzonnen, ook als je oom er toevallig op lijkt.
-export const fresh=(loop=0)=>({loop,area:'plein',tijd:0,hints:0,form:0,werk:0,familie:0,feest:0,trossen:0,kist:0,plak:[],kaart:0,shirt:0,water:0,pin:0,bandje:0,kleur:{},roddel:{},graf:{},bus:0,sleutel:0,vast:0,tet:0,kamer:{}});
+export const fresh=(loop=0)=>({loop,area:'plein',tijd:0,hints:0,form:0,werk:0,familie:0,feest:0,trossen:0,kist:0,plak:[],kaart:0,shirt:0,water:0,pin:0,bandje:0,kleur:{},roddel:{},graf:{},bus:0,sap:0,sin:[],sleutel:0,vast:0,tet:0,kamer:{}});
 const all=S=>S.werk&&S.familie&&S.feest;
 export function goal(S){
  if(S.area=='kamer')return'Je bent vrij. Geniet van je kamer.';if(S.area=='glas')return'Praat met De Kweker';
  if(!S.bus)return'Pak de bus naar Rotterdam';if(!S.form)return'Haal een uitreisformulier bij Neel, midden op het plein';
+ if(S.sap==1)return S.sin.length<4?`Je suiker zakt! Zoek sinaasappels op het plein: ${S.sin.length} van 4`:'Vier sinaasappels! Snel naar zuster Ans, bij de pomp';if(S.sap==2)return'Oefen het prikken bij zuster Ans';
  if(!all(S)){const t=[];if(!S.werk)t.push(S.trossen<6?'Werk':'Werk (naar de veiling)');if(!S.familie)t.push('Van wie ben jij er één');if(!S.feest)t.push('Feest');return'Nog te halen: '+t.join(', ')}
  if(!S.bus2)return'Drie stempels! Terug naar de bus';if(!S.sleutel)return'Doe examen op het Westland College';if(!S.tet)return'Haal Sterke Tet op bij de Ranch';return'Trek De Raket los';
 }
@@ -12,6 +13,7 @@ export function target(S,a){
  let t; // [gebied, ding]
  if(a=='kamer')return S.kamer.raam?S.kamer.koelkast?S.kamer.bed?'deur':'bed':'koelkast':'raam';if(a=='glas')return'baas';
  if(!S.bus)t=['plein','bus'];else if(!S.form)t=['plein','neel'];
+ else if(S.sap==1&&S.sin.length<4)t=['plein','sin'+[0,1,2,3].find(i=>!S.sin.includes(i))];else if(S.sap==1||S.sap==2)t=['plein','ans'];
  else if(!S.werk)t=S.trossen<6?['kas','T']:['veiling','meester'];
  else if(!S.feest){if(!S.bandje)t=S.pin?['plein','jordy']:!S.jordy?['plein','jordy']:!S.water?['droog','barman']:!S.kleur.rood?['plein','rood']:!S.kleur.groen?['plein','groen']:!S.kleur.blauw?['plein','blauw']:['plein','jordy'];
   else if(!S.shirt)t=S.kaart?['plein','haantje']:S.baan&&S.plak.length<4?['super','S']:['super','schraper'];else t=['teejater','kees']}
@@ -21,7 +23,8 @@ export function target(S,a){
  if(t[1]=='T')return'tros'+[0,1,2,3,4,5,6].find(i=>!(S.geplukt||[]).includes(i));if(t[1]=='S')return'schap'+[0,1,2,3].find(i=>!S.plak.includes(i));return t[1];
 }
 const mg=(t,p,b='')=>`<h2>${t}</h2><p>${p}</p>${b}`;
-const stamp=async(G,k,t)=>{G.S[k]=1;G.snd.sfx('stempel');await G.wait(.2);await G.say('',t);G.refresh();if(all(G.S)){G.snd.sfx('klok');await G.say('','Drie stempels. De kerkklok luidt. Niet voor jou, er is gewoon een lening afgelost.')}};
+const stamp=async(G,k,t)=>{G.S[k]=1;G.snd.sfx('stempel');await G.wait(.2);await G.say('',t);G.refresh();if(all(G.S)){G.snd.sfx('klok');await G.say('','Drie stempels. De kerkklok luidt. Niet voor jou, er is gewoon een lening afgelost.')}if(G.area.id=='plein')await hypo(G)};
+const hypo=async G=>{const S=G.S;if(S.sap||!(S.werk||S.familie||S.feest))return;S.sap=1;G.refresh();await G.say('Jij','Ho. Ik tril. Ik zweet. En het is niet de kas.','Suikerziekte. Hele dag gewerkt, niks gegeten. Mijn suiker is te laag.','Iets zoets. NU. Er slingeren sinaasappels over het plein. Vier moet genoeg zijn.')};
 
 /* ---- minigames ---- */
 const klok=G=>G.mini(mg('De Veilingklok','Druk als de wijzer in het gouden vak staat. Te laat is doorgedraaid.',`<svg class="dial" viewBox="-110 -110 220 220"><circle r="106" fill="#182926" stroke="#b58a45" stroke-width="7"/><path id="zone" fill="#d9ab58"/><g id="tk"></g><line id="hd" y2="-84" stroke="#f0e2bd" stroke-width="7" stroke-linecap="round"/><circle r="9" fill="#a23b24"/></svg><button class="big">MIJN!</button><p id="msg">&nbsp;</p>`),(m,ok)=>{
@@ -38,6 +41,11 @@ const toetsen=G=>G.mini(mg('Speel Kees na','Onthoud het deuntje. De zaal kijkt, 
 const trek=G=>G.mini(mg('Trekken!','Tik zo snel als je kan. Tet doet 98 procent, maar het is belangrijk dat jij je nuttig voelt.','<div class="bar"><i></i></div><button class="big">TREK!</button>'),(m,ok)=>{let v=0,done=0;const b=m.querySelector('.bar i'),iv=setInterval(()=>{if(done)return;v=Math.max(0,v-1.1);b.style.width=v+'%'},100);
  m.querySelector('.big').onclick=()=>{if(done)return;v+=7;G.snd.sfx('stap');b.style.width=Math.min(100,v)+'%';if(v>=100){done=1;clearInterval(iv);G.snd.sfx('stempel');setTimeout(()=>ok(1),500)}}});
 
+const prik=G=>G.mini(mg('Prik de sinaasappel','Zuster Ans: “Loodrecht, en elke keer een ander plekje.” Tik als de naald boven de stip hangt.',`<svg class="dial" viewBox="-110 -120 220 230"><circle r="82" cy="20" fill="#d97a1e"/><path d="M-60 -20Q-20 -62 35 -50" stroke="#f3b25a" stroke-width="9" fill="none" stroke-linecap="round" opacity=".7"/><g id="gaatjes"></g><circle id="dot" r="9" fill="none" stroke="#fbefd0" stroke-width="4"/><g id="nd"><path d="M0 0V-22" stroke="#e9ecec" stroke-width="3"/><rect x="-7" y="-62" width="14" height="40" rx="3" fill="#8fa6a0"/><rect x="-10" y="-70" width="20" height="8" fill="#33566b"/></g></svg><button class="big">PRIK</button><p id="msg">&nbsp;</p>`),(m,ok)=>{
+ const q=s=>m.querySelector(s),D=[-38,30,-4];let n=0,x=0,t=0,run=1,l=performance.now();const top=x=>20-Math.sqrt(82*82-x*x);const zet=()=>{q('#dot').setAttribute('cx',D[n]);q('#dot').setAttribute('cy',top(D[n])+14)};zet();
+ const tick=k=>{if(!m.isConnected||!q('#nd'))return;if(run){t+=Math.min(.05,(k-l)/1000)*(1.5+n*.25);x=Math.sin(t)*68;q('#nd').setAttribute('transform',`translate(${x} ${top(x)-14})`)}l=k;requestAnimationFrame(tick)};requestAnimationFrame(tick);
+ m.mis=()=>Math.abs(x-D[n]);q('.big').onclick=()=>{if(!run)return;run=0;const hit=Math.abs(x-D[n])<13;q('#nd').setAttribute('transform',`translate(${x} ${top(x)+12})`);
+  if(hit){G.snd.sfx('pluk');q('#gaatjes').innerHTML+=`<circle cx="${D[n]}" cy="${top(D[n])+14}" r="4" fill="#6d2c1f"/>`;n++;q('#msg').textContent=['Raak. Nieuwe plek.','Raak. De sinaasappel geeft geen krimp.','Raak! Geboren verpleger.'][n-1];if(n==3){setTimeout(()=>ok(1),900);return}zet()}else{G.snd.sfx('fout');q('#msg').textContent='Mis. Wees blij dat je het op fruit doet.'}setTimeout(()=>run=1,650)}});
 /* ---- lancering ---- */
 async function lancering(G){
  const {S,area:A,cam}=G,r=A.raket;await G.say('Sterke Tet','Los is los. Stap maar in, tussen de frituur en de kroketten.','Doe Rotterdam de groeten. En zeg dat ze oprotten.');
@@ -54,12 +62,13 @@ const roddel=async(G,k,...l)=>{await G.say(...l);if(!G.S.roddel[k]){G.S.roddel[k
 const leeg=(k,t)=>async G=>{await G.say('',t);G.S.kleur[k]=1};
 const uit=G=>G.go('plein');
 export const story={
- async begin(G){const S=G.S;if(S.form||S.bus)return;
+ async begin(G){const S=G.S;if(S.form||S.bus){if(G.area.id=='plein')await hypo(G);return}
   if(S.loop)await G.say('Jij','Hè. Dit plein weer.','Rustig. Dit keer pak ik gewoon de bus.');
   else await G.say('Jij','Negentien jaar Westland. Vandaag is het klaar.','Kamer in Rotterdam. Twaalf vierkante meter, 940 euro, gedeelde schimmel. De vrijheid!','Alleen nog even de bus pakken. Rechtsachter op het plein. Hoe moeilijk kan het zijn.');},
  hint(S,a){
   if(a=='kamer')return'Kijk nou maar gewoon even goed rond in je mooie kamer.';if(a=='glas')return'Praat met die grote tomaat.';
   if(!S.bus)return'Loop naar de bushalte. Ja, zelf. Er komt hier niemand je brengen.';if(!S.form)return'Neel staat midden op het plein. Al 120 jaar. Kan haast niet missen.';
+  if(S.sap==1)return S.sin.length<4?'Je trilt en zweet: je suiker is te laag. Vier sinaasappels liggen op het plein. Volg de pijl.':'Naar zuster Ans, in het wit, bij de pomp.';if(S.sap==2)return'Zuster Ans wil je nog leren prikken. In een sinaasappel, niet in jezelf.';
   if(!S.werk)return S.trossen<6?'Naar de kwekerij, zes rijpe trossen plukken. Rood is rijp. Groen is groen.':'Breng je trossen naar de veiling en laat je naaien door de klok.';
   if(!S.feest){if(!S.bandje)return !S.jordy?'Er ligt een joch op het bankje bij De Ouwe Droog. Iedereen loopt door. Wees eens niet iedereen.':!S.water?'Haal een glas water in De Ouwe Droog.':'De pincode: tel de lege flügels. Rood bij het bankje, groen op de pomp, blauw bij de kerkdeur.';
    if(!S.shirt)return S.kaart?"Lever je spaarkaart in bij 't Haantje voor een net bloesje.":'In De Tuinen kun je werken voor een spaarkaart. Het heet daar een bijbaan.';return"Naar 't Teejater. Kees wacht, en de zaal kan geen stilte aan."}
@@ -69,10 +78,11 @@ export const story={
   if(A.id=='kas')A.trossen.forEach((t,i)=>{const o=(S.geplukt||[]).includes(i);t.off=o;t.g.visible=!o});
   if(A.id=='super')A.schap.forEach((t,i)=>{t.g.visible=S.plak.includes(i);t.off=!S.baan||S.plak.includes(i)});
   if(A.id=='ranch'){A.vast=S.vast;A.tet.visible=!S.tet;A.it.find(i=>i.id=='tet').off=!!S.tet;const d=A.dos;if(S.vast){d.position.set(0,.05,-7.2);A.dosW.x=0;A.dosW.z=-7.2;A.it.find(i=>i.id=='dossier').off=true}}
-  if(A.id=='plein'){A.tet.visible=!!S.tet;const j=S.pin==1;A.jordy.visible=!j;const i=A.it.find(i=>i.id=='jordy');i.off=!!S.bandje;for(const k of['rood','groen','blauw'])A.it.find(i=>i.id==k).off=!!S.bandje}
+  if(A.id=='plein'){A.sin.forEach((t,i)=>{const o=S.sap!=1||S.sin.includes(i);t.off=o;t.g.visible=!S.sin.includes(i)&&S.sap<2});A.tet.visible=!!S.tet;const j=S.pin==1;A.jordy.visible=!j;const i=A.it.find(i=>i.id=='jordy');i.off=!!S.bandje;for(const k of['rood','groen','blauw'])A.it.find(i=>i.id==k).off=!!S.bandje}
   if(A.id=='kamer'){A.it.find(i=>i.id=='deur').off=!(S.kamer.raam&&S.kamer.koelkast&&S.kamer.bed)}
  },
  enter:{
+  plein:hypo,
   async kas(G){if(!G.S.kasin){G.S.kasin=1;await G.say('','48 graden. De ruiten zweten. Jij ook.')}},
   async kamer(G){G.S.kamer={};G.refresh();await G.say('','Stilte. Geen klok, geen kas, geen oom.');await G.say('Jij','Het is gelukt. Ik ben WEG. Godsamme, ik ben gewoon weg!')},
   async glas(G){G.snd.sfx('alien')}
@@ -82,6 +92,7 @@ export const story={
   async bus(G){const S=G.S;
    if(!S.bus){await G.say('Buschauffeur','Rotterdam? Heb je een uitreisformulier? Drie stempels: Werk, Familie, Feest.','Zonder stempels neem ik je niet mee. Da’s geen regel, da’s gewoon zoals we het altijd doen.','Neel heeft de formulieren. Midden op het plein. Dat witte kappie.');S.bus=1;return}
    if(!all(S)){await G.say('Buschauffeur','Nog geen drie stempels? Dan ga je maar lekker aan het werk, zak hooi.');return}
+   if(S.sap<3){await G.say('Buschauffeur','Jij trilt als een rietje. Zo neem ik je niet mee. Eerst sinaasappels, dan zuster Ans.');return}
    if(!S.bus2){await G.say('Buschauffeur','Drie stempels. Keurig. Jammer.','Lijn 31 is wegbezuinigd. Drie minuten geleden. Ik sta hier alleen nog uit gewoonte.','Vervangend vervoer is De Raket. Ja, de snackbar. Wat dacht jij dan dat het was?','Voor de sleutel moet je examen doen op het Westland College.');S.bus2=1;return}
    await G.say('Buschauffeur','Ik ben niet meer in dienst. Ik ben nu decor.')},
   async neel(G){const S=G.S,n=S.loop?'Neel (je denkt: Neel)':'Neel';
@@ -102,6 +113,13 @@ export const story={
    const o=['Leen Lucht','Koos Sloot','Arie Afterbakkie','Piet Peen','Eh… ik kom nog terug'],a=await G.ask('De koster','Nou? Wie was je opa?',o);
    if(a==4)return;if(a==3){await G.say('De koster','Piet Peen. Ja, dat zie ik. Je kijkt alsof ik iets van je wil lenen.','Dan ben je dus familie van iedereen hier. Ook van je ex.');await stamp(G,'familie','STEMPEL: Familie. Je weet nu wie je bent. Het valt tegen.')}
    else{G.snd.sfx('fout');await G.say('De koster',['Leen? Die viel van een kasdek. Jouw opa durfde de stoep niet eens op.','Koos? Die had met iedereen ruzie. Vraag Bep nog es.','Arie? Die zoop. Vraag Neel nog es.'][a],'Je verloochent je eigen bloed op heilige grond. Knap hoor.')}},
+  async ans(G){const S=G.S,k='Zuster Ans';
+   if(!S.sap){await G.say(k,'Wijkverpleging Westland. Ik heb vandaag 41 adressen en zes minuten per adres. Dus schiet op of word ziek.');return}
+   if(S.sap==1&&S.sin.length<4){await G.say(k,'Je ziet zo wit als m’n jas. Suiker te laag? Eten! Sinaasappels liggen hier over het hele plein.',`Je hebt er ${S.sin.length}. Haal er vier.`);return}
+   if(S.sap==1){await G.say(k,'Vier. Mooi. Opeten, drie stuks. Hup.');G.snd.sfx('pluk');await G.say('','Je eet drie sinaasappels alsof iemand ze terug wil.');await G.say(k,'Suiker te laag? Dan eet je. Dan spuit je NIET. Insuline maakt het alleen maar erger.');await G.fade(1);await G.wait(.7);await G.fade(0);S.sap=2;G.refresh();await G.say('','Een kwartier later. Het plein staat weer stil. Dat deed het altijd al.');await G.say(k,'Gemeten: weer netjes. En nou je toch zit: je prikt als een tuinder. Dus oefenen.','Niet op jezelf. Op nummer vier. Zo leerden wij het vroeger ook, op een sinaasappel.')}
+   if(S.sap==2){await prik(G);S.sap=3;G.snd.sfx('goed');await G.say(k,'Keurig. Die sinaasappel is nu beter verzorgd dan half Naaldwijk.','Er zit een rekening bij. Nee joh. Jawel.');return}
+   await G.say(k,'Eet op tijd. En neem altijd iets zoets mee. In Rotterdam verkopen ze alleen haver.')},
+  ...Object.fromEntries([0,1,2,3].map(i=>['sin'+i,async G=>{const S=G.S;S.sin=[...S.sin,i];G.snd.sfx('pluk');G.refresh();const n=S.sin.length;await G.say('',['Een sinaasappel. Geïmporteerd. In het Westland is dat landverraad.','Nog één. Je ziet inmiddels twee kerktorens.','Drie. De kerktorens zwaaien naar je.','Vier sinaasappels! Snel naar zuster Ans, bij de pomp.'][n-1])}])),
   async haantje(G){const S=G.S;if(S.shirt){await G.say("Verkoper van 't Haantje",'Staat je goed. Je lijkt net een neef van mezelf. Ben je waarschijnlijk ook.');return}
    await G.say("Verkoper van 't Haantje","Welkom bij 't Haantje! Bakkie erbij?",'’t Teejater heeft vanavond een net bloesje als dresscode. Dus geen kasbroek.');
    if(S.kaart){await G.say("Verkoper van 't Haantje",'Een volle spaarkaart van Schraper? Dat is hier harder dan de euro. Doen we!');S.shirt=1;G.snd.sfx('goed');await G.say('','Je hebt een net bloesje. Hetzelfde als alle andere mannen in het Westland. Je bent nu onzichtbaar.')}
