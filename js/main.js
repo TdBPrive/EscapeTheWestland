@@ -5,7 +5,7 @@ import {build} from './world.js';
 import * as snd from './audio.js';
 import {story,goal,target,fresh,voortgang,LIMIET} from './story.js';
 
-const $=i=>document.getElementById(i),KEY='westland-escape',VERSIE='2.2',wait=s=>new Promise(r=>setTimeout(r,s*1000*(G.fast?0:1)));
+const $=i=>document.getElementById(i),KEY='westland-escape',VERSIE='3.0',wait=s=>new Promise(r=>setTimeout(r,s*1000*(G.fast?0:1)));
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.outputColorSpace=T.SRGBColorSpace;
 const oil=new Oil(R),cam=new T.PerspectiveCamera(70,1,.1,900);cam.rotation.order='YXZ';
 let S=fresh(),area=null,areas={},yaw=0,pit=0,busy=0,near=null,clock=0,cine=null,qual=1,vis=0;
@@ -34,7 +34,7 @@ let gestart=0;function save(){if(!gestart)return;try{localStorage.setItem(KEY,JS
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>document.hidden&&save());setInterval(save,4000);
 function refresh(){
  $('goal').textContent=goal(S);$('stamps').innerHTML=[['werk','W'],['familie','V'],['feest','F']].map(([k,l])=>`<i class="${S[k]?'on':''}">${l}</i>`).join('');$('stamps').hidden=!S.form;
- const b=[];if(S.form)b.push('Uitreisformulier');if(S.trossen&&!S.werk)b.push(`Trossen: ${S.trossen} van 6`);if(S.brief&&!S.werk)b.push('Veilingbrief');if(S.subsidie==1)b.push('Subsidieformulier');if(S.water==1)b.push('Glas water');if(S.sap==1)b.push(`Sinaasappels: ${S.sin.length} van 4`);if(S.kaart&&!S.shirt)b.push('Volle spaarkaart');if(S.shirt)b.push('Net bloesje');if(S.bandje&&!S.feest)b.push('Teejater-bandje');if(S.sleutel)b.push('Sleutel van De Raket');
+ const b=[];if(S.form)b.push('Uitreisformulier');if(S.trossen&&!S.werk)b.push(`Trossen: ${S.trossen} van 6`);if(S.brief&&!S.werk)b.push('Veilingbrief');if(S.subsidie==1)b.push('Subsidieformulier');if(S.water==1)b.push('Glas water');if(S.sap==1)b.push(`Sinaasappels: ${S.sin.length} van 4`);if(S.kaart&&!S.shirt)b.push('Volle spaarkaart');if(S.shirt)b.push('Net bloesje');if(S.bandje&&!S.feest)b.push('Teejater-bandje');if(S.sleutel)b.push('Sleutel van De Raket');if(S.vet)b.push('40 liter frituurvet');
  $('bag').replaceChildren(...b.map(t=>Object.assign(document.createElement('span'),{textContent:t})));
  for(const a of Object.values(areas))story.dress?.(a,S);
  if(area)tune();save();
@@ -105,7 +105,10 @@ function hud(){
  const a=$('arrow');if(hintT>clock&&!busy){let id=target(S,area.id),i=area.it.find(q=>q.id==id&&!q.off);if(i){proj(i);let x=i.sx,y=i.sy;if(!i.front){x=innerWidth-x;y=innerHeight*.5;x=x<innerWidth/2?0:innerWidth}
   a.hidden=false;const hw=a.offsetWidth/2+8;x=Math.max(hw,Math.min(innerWidth-hw,x));y=Math.max(170,Math.min(innerHeight-130,y-34));a.textContent=(x<=hw+1?'← ':'')+'Die kant op'+(x>=innerWidth-hw-1?' →':'');a.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`}else a.hidden=true}else a.hidden=true;
 }
-$('hint').onclick=async()=>{if(busy)return;hintT=clock+9;S.hints++;await say('Je geweten',story.hint(S,area.id));hintT=clock+9};
+let hv='';$('hint').onclick=async()=>{if(busy)return;const k=area.id+':'+target(S,area.id);if(hv!=k){hv=k;await say('Je geweten',story.vaag(S,area.id));return}
+ S.hints++;S.extra-=30;G.flits(-30);hintT=clock+10;await say('Je geweten',story.hint(S,area.id));hintT=clock+10};
+// laat zien dat er tijd af gaat of bij komt
+G.flits=n=>{if($('klok').hidden)return;const e=document.createElement('b');e.className='flits';e.textContent=(n>0?'+':'−')+Math.abs(n)+' s';document.body.append(e);setTimeout(()=>e.remove(),1500)};
 $('mute').onclick=()=>$('mute').classList.toggle('off',snd.mute());
 
 /* de klok: loopt in het echt door, ook als iemand staat te kletsen */

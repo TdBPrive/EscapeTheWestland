@@ -72,7 +72,7 @@ export function bake(root,{ao=0}={}){
  root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),G=new Map,keep=[],m4=new T.Matrix4,cc=new T.Color;
  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;if(Array.isArray(o.material)){keep.push(o);return}
   const k=o.material.userData.kind,key=k||o.material.uuid,mt=k?sharedMat(k):o.material;let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(m4.multiplyMatrices(inv,o.matrixWorld));
-  for(const n in g.attributes)if(!['position','normal','uv'].includes(n))g.deleteAttribute(n);
+  for(const n in g.attributes)if(!['position','normal','uv'].includes(n)&&!(n=='color'&&mt.vertexColors&&!k))g.deleteAttribute(n);
   if(k){cc.set(o.material.userData.col).multiplyScalar(1.22);const p=g.attributes.position,c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const q=ao?.66+.34*Math.min(1,Math.max(0,p.getY(i))/ao):1;c[i*3]=cc.r*q;c[i*3+1]=cc.g*q;c[i*3+2]=cc.b*q}g.setAttribute('color',new T.BufferAttribute(c,3))}
   if(m4.determinant()<0){const p=g.attributes.position;for(let i=0;i<p.count;i+=3)for(const a of Object.values(g.attributes))for(let d=0;d<a.itemSize;d++){const t=a.array[(i+1)*a.itemSize+d];a.array[(i+1)*a.itemSize+d]=a.array[(i+2)*a.itemSize+d];a.array[(i+2)*a.itemSize+d]=t}}
   const e=G.get(key)||{mt,l:[],sh:0};e.l.push(g);e.sh|=o.castShadow;G.set(key,e)});

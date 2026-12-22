@@ -1,13 +1,13 @@
 # Ontsnap uit het Westland
 
-Een korte 3D escape game in de browser, in de stijl van een oud olieverfschilderij van het plein in Naaldwijk. Een eerste keer duurt ongeveer 25 tot 30 minuten. Plat Westlands, 16+.
+Een korte 3D escape game in de browser, in de stijl van een oud olieverfschilderij van het plein in Naaldwijk. Een eerste keer duurt ruim een halfuur. Plat Westlands, 16+.
 
 **Spelen:** https://tdbprive.github.io/EscapeTheWestland/
 
 - Telefoon: links slepen is lopen, rechts slepen is kijken, op de rode knop tikken om iets te doen.
 - Computer: WASD, muis slepen om te kijken, E om iets te doen.
-- `?` geeft een hint en wijst de weg. Je voortgang wordt in je eigen browser bewaard, ook als je halverwege weggaat.
-- Je hebt 30 minuten voordat je moet werken. Smeken om extra tijd mag.
+- `?` geeft een vage hint. Nog een keer drukken geeft een echte hint, maar kost een halve minuut. Je voortgang wordt in je eigen browser bewaard, ook als je halverwege weggaat.
+- Je hebt 35 minuten voordat je moet werken. Smeken om extra tijd mag.
 
 ## Zelf aanpassen
 

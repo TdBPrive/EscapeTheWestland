@@ -67,10 +67,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #title.go{opacity:0;pointer-events:none}
 #title.go #frame{transform:scale(7)}
 #title.go #plaque{opacity:0;transition:opacity .4s}
-@media(max-height:480px){#mini{gap:8px;padding:8px}#mini h2{font-size:24px}#mini p{font-size:16px}#mini .big{padding:12px 40px}.keys button{height:120px}.pad{gap:5px}.pad button{height:38px}.code{font-size:28px}#opts{gap:4px}#opts button{min-height:40px;font-size:16px}#plaque{padding:8px 18px;gap:5px}#plaque h1{font-size:30px}#title{flex-direction:row}#frame{width:50vw}#line{font-size:18px;min-height:0}}
+@media(max-height:480px){#mini{gap:8px;padding:8px}#mini h2{font-size:24px}#mini p{font-size:16px}#mini .big{padding:12px 40px}.keys button{height:120px}.pad{gap:5px}.pad button{height:38px}.code{font-size:28px}#opts{gap:4px;grid-template-columns:1fr 1fr}#opts button{min-height:40px;font-size:16px}#plaque{padding:8px 18px;gap:5px}#plaque h1{font-size:30px}#title{flex-direction:row}#frame{width:50vw}#line{font-size:18px;min-height:0}}
 @media(prefers-reduced-motion:reduce){#frame{transition:none}#title.go #frame{transform:none}}
 #hud.weg{display:none}
 #frame{position:relative}
 #ik{position:absolute;left:53.5%;top:71%;height:20%;filter:blur(.5px);transform:rotate(1deg);opacity:.93}
 #klok{position:fixed;right:12px;top:calc(102px + var(--st));background:#1c211ecc;color:#f0e2bd;font:20px/1 Fell,serif;padding:5px 9px;font-variant-numeric:tabular-nums}
 #klok.krap{background:var(--brick)}
+.flits{position:fixed;right:14px;top:calc(140px + var(--st));z-index:9;background:var(--brick);color:#fbefd0;font:24px/1 Fell,serif;padding:5px 9px;pointer-events:none;animation:fl 1.5s forwards}
+@keyframes fl{0%{transform:translateY(0)}70%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
