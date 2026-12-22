@@ -5,7 +5,7 @@ const MEL=('A4 . C5 E5 . D5 C5 B4 C5 . A4 . E4 . . . F4 A4 C5 . D5 C5 A4 . G4 . 
  'D5 . F5 D5 . C5 B4 A4 C5 B4 A4 . E5 . . . G#4 . B4 . D5 . C5 B4 A4 . . . E4 . G#4 .').split(' ').map(n=>n=='.'?0:hz(n));
 const CH=[['A2','C4','E4'],['A2','C4','E4'],['F2','A3','C4'],['C3','G3','E4'],['D3','F3','A3'],['A2','C4','E4'],['E2','G#3','B3'],['A2','C4','E4']].map(c=>c.map(hz));
 // lead, extra energie, minimum, hoe dof het klinkt (Hz)
-const M={plein:{l:'orgel'},kas:{l:'pluk',cut:2600},veiling:{l:'orgel',add:.05},droog:{l:'orgel',cut:1500},super:{l:'muzak',cut:5200},keet:{l:'hoover',add:.15,min:.45,cut:3200},
+const M={plein:{l:'orgel'},kas:{l:'pluk',cut:2600},veiling:{l:'orgel',add:.05},droog:{l:'orgel',cut:1500},hotel:{l:'pluk',cut:2200},super:{l:'muzak',cut:5200},keet:{l:'hoover',add:.15,min:.45,cut:3200},
  teejater:{l:'hoover',min:.8},ranch:{l:'twang'},raket:{l:'hoover',min:1},kamer:{l:'piano',rust:1,bpm:60},alien:{l:'zaag',bpm:92,vast:.35},eind:{l:'orgel',bpm:126,vast:.3},stil:{rust:1,bpm:60}};
 export function start(){
  if(A){A.resume();return}
