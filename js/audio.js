@@ -34,6 +34,8 @@ function lead(k,f,t,d,e){
  if(k=='pluk')pluck('sawtooth',f,t,.22,.09,bus),pluck('triangle',f*2,t,.4,.1,rev);
  if(k=='muzak')osc('sine',f*2,t,d,.13,bus),pluck('triangle',f*4,t,.3,.05,rev);
  if(k=='hoover')for(const x of[-26,0,22])osc('sawtooth',f*(x?1:2),t,d*.9,.05,bus,x);
+ // dikke hardcore-synth voor het laatste stuk op het plein: vijf zagen, een octaaf eronder, door de vervorming
+ if(k=='beuk'){const g=A.createGain();g.gain.value=.3+Math.min(1,(e-.7)/.3)*.25;g.connect(drive);for(const x of[-34,-15,0,17,36])osc('sawtooth',f*2,t,d*.95,.1,g,x,.004);osc('square',f,t,d*.9,.13,g,0,.004);for(const x of[-24,21])osc('sawtooth',f*2,t,d*.95,.045,bus,x,.004);osc('sawtooth',f*4,t,d*.5,.016,bus,8,.004)}
  if(k=='twang')pluck('sawtooth',f,t,.32,.12,bus),pluck('square',f/2,t,.3,.05,rev);
  if(k=='piano')pluck('triangle',f,t,2.2,.24,bus),pluck('sine',f*2,t,1.4,.07,rev);
  if(k=='zaag'){const o=osc('sine',f*2,t,d*1.5,.13,bus,0,.09);osc('sine',f*2,t,d*1.5,.16,rev,6,.09);const l=A.createOscillator(),g=A.createGain();l.frequency.value=6.5;g.gain.value=f*.05;l.connect(g);g.connect(o.frequency);l.start(t);l.stop(t+d*1.5)}
@@ -43,9 +45,9 @@ function tick(){
  if(A.state!='running')return;if(nextT<A.currentTime-.3)nextT=A.currentTime+.05;
  while(nextT<A.currentTime+.2){
   const m=M[mode]||M.plein,wil=m.vast??Math.min(1,Math.max(m.min||0,E+(m.add||0)));en+=(wil-en)*.06;const e=en;
-  // 1 stap = een zestiende; 124 bpm bij de start, 178 op het hoogtepunt
-  const bpm=m.bpm||124+e*54,d=15/bpm,s=step%128,i=s>>1,q=s%16,ch=CH[s>>4],t=nextT,sw=s%2?d*.12*(1-e):0;
-  if(!(s%2)&&m.l){const f=MEL[i];if(f){let len=1;while(len<4&&!MEL[(i+len)%64])len++;const op=mode!='plein'||e>.12||(step>>7)%2||step<256;if(op)lead(m.l=='orgel'&&e>.78&&(step>>6)%2?'hoover':m.l,f,t,d*2*len*.92,e)}}
+  // 1 stap = een zestiende; 124 bpm bij de start, 190 op het hoogtepunt
+  const bpm=m.bpm||124+e*54+Math.max(0,e-.7)*40,d=15/bpm,s=step%128,i=s>>1,q=s%16,ch=CH[s>>4],t=nextT,sw=s%2?d*.12*(1-e):0;
+  if(!(s%2)&&m.l){const f=MEL[i];if(f){let len=1;while(len<4&&!MEL[(i+len)%64])len++;const op=mode!='plein'||e>.12||(step>>7)%2||step<256;if(op){const vol=mode=='plein'&&e>.7;if(vol)lead('beuk',f,t,d*2*len*.95,e);if(!vol||(step>>6)%2==0)lead(m.l,f,t,d*2*len*.92,vol?.5:e)}}}
   if(!m.rust){
    const pauze=e>.3&&(step>>4)%16==15; // korte break met roffel
    if(q%4==0&&!(pauze&&q>7))kick(t,e);if(e>.9&&q==14)kick(t,e);
