@@ -37,6 +37,7 @@ const cache={};
 // Effen verf in één kleur, met vlekken
 export function mat(col,o={}){
  const k=col+JSON.stringify(o);if(cache[k])return cache[k];
+ if(!o.glow&&!o.op&&!o.two){const kind=o.brick?'brick':o.plank=='v'?'plankv':o.plank?'plank':o.tile?'tile':'vlak',q=new T.MeshLambertMaterial({map:sharedMat(kind).map});q.color.set(col).multiplyScalar(1.22);q.userData={col,kind};return cache[k]=q}
  const c=canvas(256),x=c.getContext('2d');x.fillStyle=col;x.fillRect(0,0,256,256);
  const cc=new T.Color(col);
  for(let i=0;i<14;i++){const q=cc.clone().offsetHSL(rr(-.02,.02),rr(-.05,.05),rr(-.06,.06));x.fillStyle='#'+q.getHexString();
@@ -49,14 +50,44 @@ export function mat(col,o={}){
  const m=o.glow?new T.MeshBasicMaterial({map:tex(c,true)}):new T.MeshLambertMaterial({map:tex(c,true)});
  if(o.op){m.transparent=true;m.opacity=o.op;m.depthWrite=false}
  if(o.two)m.side=T.DoubleSide;
+ m.userData={col,kind:o.glow||o.op||o.two?null:o.brick?'brick':o.plank=='v'?'plankv':o.plank?'plank':o.tile?'tile':'vlak'};
  return cache[k]=m;
 }
-export function skyMat(top,low,cl){
+// Eén gedeelde verftextuur per soort oppervlak; de kleur zit per hoekpunt.
+const shared={};
+function sharedMat(kind){
+ if(shared[kind])return shared[kind];
+ const c=canvas(512),x=c.getContext('2d'),n=512;x.fillStyle='#dcdcdc';x.fillRect(0,0,n,n);
+ const blot=(k,a,b,w,h)=>{for(let i=0;i<k;i++){const v=rr(a,b)|0;x.fillStyle=`rgb(${v+rr(-8,8)|0},${v|0},${v+rr(-10,6)|0})`;x.globalAlpha=.45;x.beginPath();x.ellipse(rnd()*n,rnd()*n,rr(w*.4,w),rr(h*.4,h),rnd()*3,0,7);x.fill()}x.globalAlpha=1};
+ blot(60,185,250,70,34);
+ if(kind=='brick'){const H=512/24,W=512/8;x.fillStyle='#f2e6cc';x.globalAlpha=.55;x.fillRect(0,0,n,n);x.globalAlpha=1;for(let r=0;r<24;r++)for(let k=-1;k<9;k++){const v=rr(150,238)|0;x.fillStyle=`rgb(${v+rr(0,16)|0},${v|0},${v-rr(0,14)|0})`;x.fillRect(k*W+(r%2)*W/2+1.5,r*H+1.5,W-3,H-3.5)}}
+ if(kind=='tile'){const H=32,W=32;for(let r=0;r<16;r++)for(let k=0;k<16;k++){const v=rr(165,240)|0;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(k*W,r*H,W,H);x.fillStyle='rgba(40,34,30,.55)';x.fillRect(k*W,r*H+H-7,W,7);x.fillStyle='rgba(40,34,30,.3)';x.fillRect(k*W+W-6,r*H,6,H);x.fillStyle='rgba(255,255,245,.35)';x.fillRect(k*W+6,r*H,8,H-8)}}
+ if(kind[0]=='p')for(let i=0;i<10;i++){const v=rr(170,240)|0,a=i*51.2;x.fillStyle=`rgb(${v},${v-4|0},${v-10|0})`;kind=='plankv'?x.fillRect(a,0,49,n):x.fillRect(0,a,n,49);x.fillStyle='rgba(30,22,14,.7)';kind=='plankv'?x.fillRect(a+48,0,3.5,n):x.fillRect(0,a+48,n,3.5);
+  x.strokeStyle='rgba(60,45,30,.25)';for(let k=0;k<4;k++){const b=a+rr(4,46);x.beginPath();kind=='plankv'?(x.moveTo(b,0),x.lineTo(b+rr(-4,4),n)):(x.moveTo(0,b),x.lineTo(n,b+rr(-4,4)));x.lineWidth=rr(1,3);x.stroke()}}
+ painterize(c,{size:kind=='vlak'?15:7,jit:26,alpha:kind=='vlak'?.7:.45,ang:kind=='plankv'?1.57:kind=='vlak'?null:0});
+ return shared[kind]=new T.MeshLambertMaterial({map:tex(c,true),vertexColors:true});
+}
+// Smelt een groep losse vormen samen tot een paar meshes. Zo mag er veel detail in.
+export function bake(root,{ao=0}={}){
+ root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),G=new Map,keep=[],m4=new T.Matrix4,cc=new T.Color;
+ root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;if(Array.isArray(o.material)){keep.push(o);return}
+  const k=o.material.userData.kind,key=k||o.material.uuid,mt=k?sharedMat(k):o.material;let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(m4.multiplyMatrices(inv,o.matrixWorld));
+  for(const n in g.attributes)if(!['position','normal','uv'].includes(n))g.deleteAttribute(n);
+  if(k){cc.set(o.material.userData.col).multiplyScalar(1.22);const p=g.attributes.position,c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const q=ao?.66+.34*Math.min(1,Math.max(0,p.getY(i))/ao):1;c[i*3]=cc.r*q;c[i*3+1]=cc.g*q;c[i*3+2]=cc.b*q}g.setAttribute('color',new T.BufferAttribute(c,3))}
+  if(m4.determinant()<0){const p=g.attributes.position;for(let i=0;i<p.count;i+=3)for(const a of Object.values(g.attributes))for(let d=0;d<a.itemSize;d++){const t=a.array[(i+1)*a.itemSize+d];a.array[(i+1)*a.itemSize+d]=a.array[(i+2)*a.itemSize+d];a.array[(i+2)*a.itemSize+d]=t}}
+  const e=G.get(key)||{mt,l:[],sh:0};e.l.push(g);e.sh|=o.castShadow;G.set(key,e)});
+ const out=new T.Group;out.position.copy(root.position);out.rotation.copy(root.rotation);out.scale.copy(root.scale);
+ for(const e of G.values()){const o=new T.Mesh(T.mergeGeometries(e.l),e.mt);o.castShadow=!!e.sh;o.receiveShadow=true;out.add(o)}
+ for(const o of keep){const q=new T.Mesh(o.geometry,o.material);q.applyMatrix4(m4.multiplyMatrices(inv,o.matrixWorld));q.castShadow=q.receiveShadow=true;out.add(q)}
+ return out;
+}
+export function skyMat(top,low,cl,sun){
  const c=canvas(1024,512),x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,300);
  g.addColorStop(0,top);g.addColorStop(1,low);x.fillStyle=g;x.fillRect(0,0,1024,512);
  for(let i=0;i<70;i++){x.fillStyle=cl[i%cl.length];x.globalAlpha=.3;const a=rnd()*1024,b=rr(20,270);
   for(const o of[0,-1024,1024]){x.beginPath();x.ellipse(a+o,b,rr(50,160),rr(8,30),rr(-.2,.1),0,7);x.fill()}}
- x.globalAlpha=1;painterize(c,{size:16,jit:20,ang:-.15});
+ x.globalAlpha=1;if(sun!==undefined){for(const o of[0,-1024,1024]){const g=x.createRadialGradient(sun+o,232,4,sun+o,232,210);g.addColorStop(0,'rgba(255,244,205,1)');g.addColorStop(.16,'rgba(252,214,138,.85)');g.addColorStop(1,'rgba(240,180,90,0)');x.fillStyle=g;x.fillRect(0,0,1024,512)}}
+ painterize(c,{size:15,jit:22,ang:-.15});
  return new T.MeshBasicMaterial({map:tex(c),side:T.BackSide,fog:false,depthWrite:false});
 }
 // Gevel met ramen, deur en eventueel een uithangbord
@@ -119,12 +150,17 @@ export class Oil{
   this.s=new T.Scene();this.c=new T.OrthographicCamera(-1,1,1,-1,0,1);
   const m=new T.ShaderMaterial({uniforms:this.u,depthTest:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`precision highp float;varying vec2 v;uniform sampler2D t,n;uniform vec2 px;uniform float mad,time;
-  void q(vec2 uv,vec2 d,inout vec3 best,inout float mv){vec3 m=vec3(0.),s=vec3(0.);
-   for(int i=0;i<4;i++)for(int j=0;j<4;j++){vec3 c=min(texture2D(t,uv+vec2(float(i),float(j))*d*px).rgb,4.);c=sqrt(max(c,0.));m+=c;s+=c*c;}
-   m/=16.;s=abs(s/16.-m*m);float k=s.r+s.g+s.b;if(k<mv){mv=k;best=m;}}
-  void main(){vec2 nu=v/px/256.;vec4 w=texture2D(n,nu*.6);
-   vec2 uv=v+(w.rg-.5)*px*7.;uv+=mad*vec2(sin(v.y*24.+time*9.),cos(v.x*20.+time*7.))*.006;
-   vec3 c=vec3(0.);float mv=1e9;q(uv,vec2(1.,1.),c,mv);q(uv,vec2(-1.,1.),c,mv);q(uv,vec2(1.,-1.),c,mv);q(uv,vec2(-1.,-1.),c,mv);
+  vec3 g(vec2 u){return sqrt(clamp(texture2D(t,u).rgb,0.,4.));}
+  float lu(vec2 u){return dot(g(u),vec3(.3,.59,.11));}
+  void q(vec2 uv,vec2 d1,vec2 d2,inout vec3 best,inout float mv){vec3 m=vec3(0.),s=vec3(0.);
+   for(int i=0;i<4;i++)for(int j=0;j<3;j++){vec3 c=g(uv+(float(i)*d1+float(j)*d2)*px);m+=c;s+=c*c;}
+   m/=12.;s=abs(s/12.-m*m);float k=s.r+s.g+s.b;if(k<mv){mv=k;best=m;}}
+  void main(){vec2 nu=v/px/256.;vec4 w=texture2D(n,nu*.7);
+   vec2 uv=v+(w.rg-.5)*px*5.;uv+=mad*vec2(sin(v.y*24.+time*9.),cos(v.x*20.+time*7.))*.006;
+   vec2 e1=vec2(px.x*2.,0.),e2=vec2(0.,px.y*2.);vec2 gr=vec2(lu(uv+e1)-lu(uv-e1),lu(uv+e2)-lu(uv-e2));float gl=length(gr);
+   float rest=(w.g-.5)*2.4-.35;vec2 ta=gl>.03?vec2(-gr.y,gr.x)/gl:vec2(cos(rest),sin(rest));vec2 no=vec2(-ta.y,ta.x);ta*=1.35;no*=.95;
+   vec3 c=vec3(0.);float mv=1e9;q(uv,ta,no,c,mv);q(uv,-ta,no,c,mv);q(uv,ta,-no,c,mv);q(uv,-ta,-no,c,mv);
+   c*=1.-.22*smoothstep(.12,.5,gl);c+=(w.rgb-.5)*vec3(.05,.035,.06);
    float a=texture2D(n,nu).r,b=texture2D(n,nu+vec2(.006,.006)).r;
    c*=1.+(a-b)*.3+(w.r-.5)*.1;
    vec2 f=v/px;c*=1.+.025*sin(f.x*2.1)*sin(f.y*2.1);

@@ -1,12 +1,13 @@
 # Ontsnap uit het Westland
 
-Een korte 3D escape game in de browser, in de stijl van een oud olieverfschilderij van het plein in Naaldwijk. Ongeveer tien minuten, plat Westlands, 16+.
+Een korte 3D escape game in de browser, in de stijl van een oud olieverfschilderij van het plein in Naaldwijk. Een eerste keer duurt ongeveer 20 tot 25 minuten. Plat Westlands, 16+.
 
 **Spelen:** https://tdbprive.github.io/EscapeTheWestland/
 
 - Telefoon: links slepen is lopen, rechts slepen is kijken, op de rode knop tikken om iets te doen.
 - Computer: WASD, muis slepen om te kijken, E om iets te doen.
-- `?` geeft een hint en wijst de weg. Je voortgang wordt in de browser bewaard.
+- `?` geeft een hint en wijst de weg. Je voortgang wordt in je eigen browser bewaard, ook als je halverwege weggaat.
+- Je hebt 30 minuten voordat je moet werken. Smeken om extra tijd mag.
 
 ## Zelf aanpassen
 
@@ -15,10 +16,13 @@ Er is geen bouwstap. Start een lokale server (`python3 -m http.server`) en open 
 | Bestand | Wat |
 | --- | --- |
 | `js/story.js` | alle teksten, puzzels, volgorde en minigames |
-| `js/world.js` | alle plekken en figuren |
+| `js/world.js` | alle plekken |
+| `js/kit.js` | bouwdoos: huizen, bomen, mensen, spullen |
 | `js/paint.js` | verfstreken en olieverffilter |
-| `js/audio.js` | de muziek, live gemaakt met Web Audio |
+| `js/audio.js` | muziek en gemompel, live gemaakt met Web Audio |
 | `js/main.js` | besturing, camera en dialoog |
+
+**Nieuwe versie?** Verhoog `VERSIE` bovenin `js/main.js` als je de verhaallijn verandert. Opgeslagen spellen van een oudere versie beginnen dan opnieuw. De tijdslimiet staat als `LIMIET` in `js/story.js`.
 
 Personages zijn verzonnen. Het spel is satire en is niet verbonden aan de genoemde plekken.
 [three.js](https://threejs.org) (MIT) staat in `vendor/`. Lettertypen: IM Fell DW Pica en Alegreya (SIL OFL).

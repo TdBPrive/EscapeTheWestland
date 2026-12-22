@@ -3,9 +3,9 @@ import * as T from '../vendor/three.min.js';
 import {Oil} from './paint.js';
 import {build} from './world.js';
 import * as snd from './audio.js';
-import {story,goal,target,fresh} from './story.js';
+import {story,goal,target,fresh,voortgang,LIMIET} from './story.js';
 
-const $=i=>document.getElementById(i),KEY='westland-escape-1',wait=s=>new Promise(r=>setTimeout(r,s*1000*(G.fast?0:1)));
+const $=i=>document.getElementById(i),KEY='westland-escape',VERSIE='2.0',wait=s=>new Promise(r=>setTimeout(r,s*1000*(G.fast?0:1)));
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.outputColorSpace=T.SRGBColorSpace;
 const oil=new Oil(R),cam=new T.PerspectiveCamera(70,1,.1,900);cam.rotation.order='YXZ';
 let S=fresh(),area=null,areas={},yaw=0,pit=0,busy=0,near=null,clock=0,cine=null,qual=1,vis=0;
@@ -20,18 +20,21 @@ addEventListener('resize',size);
 function get(id){return areas[id]||(areas[id]=build[id](S))}
 function enter(id,at){
  const old=area?.id;area=get(id);const s=at||area.spawn;pos.x=s[0];pos.z=s[1];yaw=s[2]||0;pit=innerHeight>innerWidth?.1:.04;
- if(id=='plein'&&!at){const p={kas:[-15,24.6],veiling:[-8.5,24.6],ranch:[-2,24.6],droog:[5.5,-15.6,Math.PI],super:[28.4,-1.5,Math.PI/2],teejater:[28.4,14.3,Math.PI/2]}[old];if(p){pos.x=p[0];pos.z=p[1];yaw=p[2]||0}}
+ if(id=='plein'&&!at){const p={keet:[-15,24.6],kas:[-15,24.6],veiling:[-8.5,24.6],ranch:[-2,24.6],droog:[5.5,-15.6,Math.PI],super:[28.4,-1.5,Math.PI/2],teejater:[28.4,14.3,Math.PI/2]}[old];if(p){pos.x=p[0];pos.z=p[1];yaw=p[2]||0}}
+ if(id=='kas'&&old=='keet'&&!at){pos.x=8.9;pos.z=9;yaw=Math.PI/2}
  const f=area.fog;area.g.fog=new T.Fog(f[0],f[1],f[2]);area.g.background=new T.Color(f[0]);oil.u.mad.value=area.mad?.45:0;$('heat').style.opacity=area.heat?1:0;
  R.shadowMap.needsUpdate=true;S.area=id;tune();refresh();
 }
-function tune(){const n=S.werk+S.familie+S.feest;snd.music({glas:'alien'}[area.id]||area.id,n)}
+function tune(){if(!gestart)return;snd.music({glas:'alien'}[area.id]||area.id,voortgang(S))}
 async function fade(on){$('fade').classList.toggle('on',on);await wait(.62)}
 async function go(id,at){busy++;await fade(1);enter(id,at);await wait(.1);await fade(0);busy--;story.enter?.[id]?.(G)}
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+// Bewaart voortgang en plek. Een andere VERSIE dan die in de opslag begint opnieuw.
+let gestart=0;function save(){if(!gestart)return;try{localStorage.setItem(KEY,JSON.stringify({versie:VERSIE,S,plek:[pos.x,pos.z,yaw]}))}catch{}}
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>document.hidden&&save());setInterval(save,4000);
 function refresh(){
  $('goal').textContent=goal(S);$('stamps').innerHTML=[['werk','W'],['familie','V'],['feest','F']].map(([k,l])=>`<i class="${S[k]?'on':''}">${l}</i>`).join('');$('stamps').hidden=!S.form;
- const b=[];if(S.form)b.push('Uitreisformulier');if(S.trossen&&!S.werk)b.push(`Trossen: ${S.trossen} van 6`);if(S.water==1)b.push('Glas water');if(S.sap==1)b.push(`Sinaasappels: ${S.sin.length} van 4`);if(S.kaart&&!S.shirt)b.push('Volle spaarkaart');if(S.shirt)b.push('Net bloesje');if(S.bandje&&!S.feest)b.push('Teejater-bandje');if(S.sleutel)b.push('Sleutel van De Raket');
+ const b=[];if(S.form)b.push('Uitreisformulier');if(S.trossen&&!S.werk)b.push(`Trossen: ${S.trossen} van 6`);if(S.brief&&!S.werk)b.push('Veilingbrief');if(S.subsidie==1)b.push('Subsidieformulier');if(S.water==1)b.push('Glas water');if(S.sap==1)b.push(`Sinaasappels: ${S.sin.length} van 4`);if(S.kaart&&!S.shirt)b.push('Volle spaarkaart');if(S.shirt)b.push('Net bloesje');if(S.bandje&&!S.feest)b.push('Teejater-bandje');if(S.sleutel)b.push('Sleutel van De Raket');
  $('bag').replaceChildren(...b.map(t=>Object.assign(document.createElement('span'),{textContent:t})));
  for(const a of Object.values(areas))story.dress?.(a,S);
  if(area)tune();save();
@@ -40,13 +43,13 @@ function toast(t){return say('',t)}
 
 /* dialoog */
 let nextLine=null;
-async function say(who,...lines){busy++;for(const l of lines){$('talk').hidden=false;$('who').textContent=who;$('who').hidden=!who;$('opts').replaceChildren();$('next').hidden=false;
+async function say(who,...lines){busy++;for(const l of lines){const zwijg=G.fast?()=>{}:snd.mompel(who,l);$('talk').hidden=false;$('who').textContent=who;$('who').hidden=!who;$('opts').replaceChildren();$('next').hidden=false;
   await new Promise(done=>{let i=0,full=false;const el=$('line');el.textContent='';el.setAttribute('aria-label',l);
-   const end=()=>{full=true;el.textContent=l;clearInterval(iv)},iv=setInterval(()=>{i+=2;el.textContent=l.slice(0,i);if(i%6==0)snd.sfx('tik');if(i>=l.length)end()},28);if(G.fast)end();
-   nextLine=()=>{if(!full)end();else{nextLine=null;done()}};if(G.fast)setTimeout(nextLine,0)})}
+   const end=()=>{full=true;el.textContent=l;clearInterval(iv)},iv=setInterval(()=>{i+=2;el.textContent=l.slice(0,i);if(i>=l.length)end()},28);if(G.fast)end();
+   nextLine=()=>{if(!full)end();else{nextLine=null;zwijg();done()}};if(G.fast)setTimeout(nextLine,0)})}
  $('talk').hidden=true;busy--}
-async function ask(who,q,opts){busy++;$('talk').hidden=false;$('who').textContent=who;$('who').hidden=!who;$('line').textContent=q;$('next').hidden=true;
- const r=await new Promise(done=>{$('opts').replaceChildren(...opts.map((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=e=>{e.stopPropagation();done(i)};return b}))});
+async function ask(who,q,opts){busy++;$('talk').hidden=false;$('who').textContent=who;$('who').hidden=!who;$('line').textContent=q;const zwijg=G.fast?()=>{}:snd.mompel(who,q);$('next').hidden=true;
+ const r=await new Promise(done=>{$('opts').replaceChildren(...opts.map((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=e=>{e.stopPropagation();zwijg();done(i)};return b}))});
  $('opts').replaceChildren();$('talk').hidden=true;busy--;return r}
 $('talk').addEventListener('click',()=>nextLine?.());
 
@@ -96,7 +99,7 @@ function hud(){
  near=null;const vl=busy?[]:vislist();let bd=1e9;
  for(const i of vl){const d=Math.abs(i.sx/innerWidth-.5)*4+i.dist*.5;if(i.sx>-40&&i.sx<innerWidth+40&&d<bd){bd=d;near=i}}
  const b=$('act');b.hidden=!near;if(near&&b.textContent!=near.label)b.textContent=near.label;
- const seen={};if(!busy)for(const i of live()){proj(i);if(i==near||!i.front||i.dist>11||i.dist<i.r*.6||i.sx<0||i.sx>innerWidth||i.sy<150||i.sy>innerHeight-110)continue;seen[i.id]=1;let e=lab[i.id];if(!e){e=lab[i.id]=document.createElement('span');$('labels').append(e)}
+ const seen={};if(!busy)for(const i of live()){proj(i);if(!i.front||i.dist>11||i.dist<i.r*.6||i.sx<0||i.sx>innerWidth||i.sy<150||i.sy>innerHeight-110)continue;if(i==near)continue;seen[i.id]=1;if(i.y==1.5&&!i.go){v.set(i.x,2.15,i.z).project(cam);i.sy=(1-v.y)/2*innerHeight}let e=lab[i.id];if(!e){e=lab[i.id]=document.createElement('span');$('labels').append(e)}
   e.textContent=i.label;e.style.opacity=Math.min(1,(11-i.dist)/3);e.style.transform=`translate(${i.sx|0}px,${i.sy|0}px) translate(-50%,-50%)`}
  for(const k in lab)if(!seen[k]){lab[k].remove();delete lab[k]}
  const a=$('arrow');if(hintT>clock&&!busy){let id=target(S,area.id),i=area.it.find(q=>q.id==id&&!q.off);if(i){proj(i);let x=i.sx,y=i.sy;if(!i.front){x=innerWidth-x;y=innerHeight*.5;x=x<innerWidth/2?0:innerWidth}
@@ -105,10 +108,13 @@ function hud(){
 $('hint').onclick=async()=>{if(busy)return;hintT=clock+9;S.hints++;await say('Je geweten',story.hint(S,area.id));hintT=clock+9};
 $('mute').onclick=()=>$('mute').classList.toggle('off',snd.mute());
 
+/* de klok: loopt in het echt door, ook als iemand staat te kletsen */
+let kt='';function klok(){const r=LIMIET+S.rek*300-S.tijd,vrij=area.id=='kamer'||area.id=='glas'||!S.bus,e=$('klok');e.hidden=vrij;if(vrij)return;const x=Math.max(0,Math.ceil(r)),t=(x/60|0)+':'+String(x%60).padStart(2,'0');if(t!=kt){kt=t;e.textContent=t;e.classList.toggle('krap',r<180)}
+ if(r<=0&&!busy){S.tijd=LIMIET+S.rek*300-.01;busy++;story.teLaat(G).finally(()=>{busy--;refresh()})}}
 /* lus */
 let last=0,acc=0,fr=0;
 function frame(dt){
- clock+=dt;if(!busy){move(dt);S.tijd+=dt}
+ clock+=dt;if(gestart&&!cine){S.tijd+=dt;klok()}if(!busy)move(dt);
  for(const f of area.upd)f(clock);
  if(cine)cine(dt,clock);else{cam.position.set(pos.x,1.68+Math.sin(walk*3.7)*.028,pos.z);cam.rotation.set(pit,yaw,0)}
  cam.updateMatrixWorld();oil.u.time.value=clock;oil.u.mad.value=S.sap==1?1.1:area.mad?.45:0;hud();
@@ -116,16 +122,17 @@ function frame(dt){
 function loop(t){if(!G.stop)requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);
  if(!document.hidden&&t-last<500){acc+=t-last;fr++;if(fr>=70){const f=fr*1000/acc;if(f<34&&qual>.35){qual*=.78;size()}acc=fr=0}}last=t;
  frame(dt);oil.render(area.g,cam)}
-G.frame=(dt=.016)=>{frame(dt);oil.render(area.g,cam)};G.pos=pos;G.look=(y,p=0)=>{yaw=y;pit=p};G.busy=()=>busy;
+G.info=()=>{R.info.autoReset=false;R.info.reset();oil.render(area.g,cam);const r=R.info.render;R.info.autoReset=true;return r.calls+' calls '+(r.triangles/1000|0)+'k'};G.frame=(dt=.016)=>{frame(dt);oil.render(area.g,cam)};G.pos=pos;G.look=(y,p=0)=>{yaw=y;pit=p};G.busy=()=>busy;
 
 /* start en einde */
-async function begin(ns){snd.start();S=ns;for(const k in areas){delete areas[k]}enter(S.area=='kamer'||S.area=='glas'?'plein':S.area||'plein');$('title').classList.add('go');$('hud').hidden=false;busy++;await wait(1.7);$('title').hidden=true;busy--;story.begin(G)}
-G.end=async()=>{busy++;await fade(1);const mm=Math.floor(S.tijd/60),ss=String(Math.floor(S.tijd%60)).padStart(2,'0');$('hud').hidden=true;snd.music('eind');
- const n=S.loop+1;S=fresh(n);save();$('title').hidden=false;$('title').classList.remove('go');$('cont').hidden=true;$('ik').removeAttribute('hidden');
- $('plaque').querySelector('h1').textContent='Jonge Westlander op het plein';$('sub').textContent=`Olieverf op doek, 1904 tot heden. Vaste collectie, wordt niet uitgeleend. Ontsnapt in ${mm}:${ss}. Aantal keer ontsnapt: ${n}. Aantal keer weg: 0.`;
+async function begin(ns,plek){snd.start();gestart=1;S=ns;for(const k in areas)delete areas[k];const id=build[S.area]?S.area:'plein';area=null;enter(id,plek&&free(get(id),plek[0],plek[1])?plek:null);$('ik').setAttribute('hidden','');$('title').classList.add('go');$('hud').hidden=false;busy++;await wait(1.7);$('title').hidden=true;busy--;story.begin(G)}
+G.end=async laat=>{busy++;await fade(1);const mm=Math.floor(S.tijd/60),ss=String(Math.floor(S.tijd%60)).padStart(2,'0');$('hud').hidden=true;snd.music('eind');
+ const n=S.loop+1;S=fresh(n);pos.x=-1;pos.z=18;yaw=0;save();gestart=0;$('title').hidden=false;$('title').classList.remove('go');$('cont').hidden=true;$('ik').removeAttribute('hidden');
+ $('plaque').querySelector('h1').textContent='Jonge Westlander op het plein';$('sub').textContent=`Olieverf op doek, 1904 tot heden. Vaste collectie, wordt niet uitgeleend. ${laat?'Op tijd op zijn werk':'Ontsnapt'} na ${mm}:${ss}. Aantal pogingen: ${n}. Aantal keer weg: 0.`;
  $('start').textContent='Nog een keer ontsnappen';$('start').onclick=()=>begin(fresh(n));$('how').textContent='Het helpt niet.';await wait(.4);await fade(0);busy--};
 size();enter('plein');
-let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
-if(old&&(old.form||old.loop)){const o={...fresh(),...old};if(o.form){$('cont').hidden=false;$('cont').onclick=()=>begin(o)}$('start').onclick=()=>begin(fresh(o.loop))}else $('start').onclick=()=>begin(fresh());
-document.fonts?.ready.then(async()=>{await Promise.allSettled([document.fonts.load('20px Fell'),document.fonts.load('20px Alegreya')]);delete areas.plein;enter('plein');G.ready=true;$('start').disabled=false;$('start').textContent='Stap het schilderij in'});
+let old=null,plek=null;try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.versie==VERSIE){old={...fresh(),...o.S};plek=o.plek}}catch{}
+$('start').onclick=()=>begin(fresh(old?.loop||0));
+if(old&&(old.tijd>3||old.bus)){$('cont').hidden=false;$('cont').onclick=()=>begin(old,plek)}
+document.fonts?.ready.then(async()=>{await Promise.allSettled([document.fonts.load('20px Fell'),document.fonts.load('20px Alegreya')]);delete areas.plein;enter('plein');G.ready=true;$('start').disabled=false;$('start').textContent=$('cont').hidden?'Stap het schilderij in':'Opnieuw beginnen'});
 if(!new URLSearchParams(location.search).has('stil'))requestAnimationFrame(loop);
