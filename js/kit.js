@@ -1,6 +1,6 @@
 // Bouwdoos: huizen, bomen, mensen en spullen, opgebouwd uit veel kleine vormen.
 import * as T from '../vendor/three.min.js';
-import {P,mat,signMat,rr,rnd,bake} from './paint.js';
+import {P,mat,signMat,rr,rnd,bake,canvas,painterize,tex} from './paint.js';
 export const pick=a=>a[rnd()*a.length|0];
 export const M=(g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;return o};
 export function box(w,h,d,m,s=3){const g=new T.BoxGeometry(w,h,d),u=g.attributes.uv,n=g.attributes.normal,a=rnd(),b=rnd();
@@ -113,3 +113,17 @@ export const blik=c=>{const g=new T.Group;at(g,cyl(.05,.05,.17,mat(c),9),0,.085,
 // strooit n lege flessen rond (x,z)
 export function leeg(A,x,z,r,n,groen=1){for(let i=0;i<n;i++){const k=rnd(),f=k<.6?pijpje(groen&&rnd()<.65?'#2f6b3a':'#6b4226'):k<.8?blik(pick(['#c9ccc4','#a23b24','#d9ab58'])):pijpje('#6b4226'),a=rnd()*6.3,q=Math.sqrt(rnd())*r;A.s(f,x+Math.cos(a)*q,rnd()<.55?0:.06,z+Math.sin(a)*q,rnd()*6,0,0);if(f.position.y)f.rotation.set(0,rnd()*6,1.571)}}
 export function slaper(A,x,z,ry,o={}){const p=person({pose:'beker',...o});p.rotation.order='YXZ';A.add(p,x,.17,z,ry);p.rotation.x=-1.5;A.wall(x+Math.sin(ry)*-.8,z+Math.cos(ry)*-.8,.9,1.9,ry);const zz=sph(.05,mat('#efe6cd',{glow:1}),6,5);zz.castShadow=false;A.g.add(zz);A.upd.push(t=>{const k=t*.4%1;p.scale.z=p.scale.x*(1+Math.sin(t*1.6)*.05);zz.position.set(x-Math.sin(ry)*1.6+k*.2,.5+k*.8,z-Math.cos(ry)*1.6);zz.scale.setScalar(.6+k*1.3)});return p}
+
+/* de Westlandse vlag: vier groene en drie witte kartelbanen */
+let vm;export function vlagMat(){if(vm)return vm;const c=canvas(384,256),x=c.getContext('2d'),h=256/7;x.fillStyle='#4fa045';x.fillRect(0,0,384,256);
+ const lijn=(y,om)=>{for(let i=0;i<=10;i++){const k=om?10-i:i;x.lineTo(k*38.4,y+(k%2?-9:9))}};x.fillStyle='#f4efdf';for(const b of[1,3,5]){x.beginPath();lijn(b*h,0);lijn((b+1)*h,1);x.fill()}
+ painterize(c,{size:5,jit:16,alpha:.35,ang:0});return vm=new T.MeshLambertMaterial({map:tex(c),side:T.DoubleSide,emissive:0x1c1c16})}
+// wapperende vlag; de stok zit aan de linkerkant
+export function vlag(A,x,y,z,ry=0,w=1.8){const g=new T.PlaneGeometry(w,w/1.5,12,3);g.translate(w/2,0,0);const o=new T.Mesh(g,vlagMat()),p=g.attributes.position,b=p.array.slice(),f=rnd()*6;o.castShadow=true;o.position.set(x,y,z);o.rotation.y=ry;A.g.add(o);
+ A.upd.push(t=>{for(let i=0;i<p.count;i++){const X=b[i*3],k=X/w;p.array[i*3+2]=Math.sin(t*4.2+f-k*6)*.16*k*w*.6;p.array[i*3+1]=b[i*3+1]-k*k*.12*w+Math.sin(t*3+f-k*4)*.03*k}p.needsUpdate=true});return o}
+export function mast(A,x,z,h=7,w=2.2,ry=0){A.s(cyl(.045,.08,h,mat('#e6e0cd'),8),x,h/2,z);A.s(sph(.1,mat('#d9ab58')),x,h+.05,z);A.s(cyl(.3,.36,.2,mat('#8d897b'),10),x,.1,z);A.wall(x,z,.6,.6);return vlag(A,x+Math.cos(ry)*.06,h-w/3-.1,z-Math.sin(ry)*.06,ry,w)}
+// vlag aan een schuine stok op een gevel; ry is de kant die de gevel op kijkt
+export function gevelvlag(A,x,y,z,ry,w=1.5){const dx=Math.sin(ry),dz=Math.cos(ry);bar(A.st,[x,y,z],[x+dx*1.5,y+1.1,z+dz*1.5],.03,mat('#e6e0cd'));A.s(sph(.06,mat('#d9ab58')),x+dx*1.5,y+1.1,z+dz*1.5);return vlag(A,x+dx*.45,y+.33-w/3+.15,z+dz*.45,ry-Math.PI/2,w)}
+export function doek(w=1.5){const o=M(new T.PlaneGeometry(w,w/1.5),vlagMat());o.castShadow=false;return o}
+// slinger met vlaggetjes
+export function slinger(A,a,b,n=11,zak=.7){const s=new T.Shape;s.moveTo(-.2,0);s.lineTo(.2,0);s.lineTo(0,-.42);const g=new T.ShapeGeometry(s),q=i=>{const k=i/n;return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k-Math.sin(k*Math.PI)*zak,a[2]+(b[2]-a[2])*k]},ry=Math.atan2(-(b[2]-a[2]),b[0]-a[0]);for(let i=0;i<n;i++){bar(A.st,q(i),q(i+1),.012,mat('#e6e0cd'),.012,3);const m=q(i+.5);A.s(M(g,mat(i%2?'#f4efdf':'#4fa045',{two:1})),m[0],m[1],m[2],ry)}}

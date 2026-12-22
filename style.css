@@ -16,7 +16,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #fade{background:#1b1812;opacity:0;transition:opacity .6s;z-index:8}
 #fade.on{opacity:1}
 
-#goal{position:fixed;left:12px;right:120px;top:calc(12px + var(--st));max-width:420px;background:var(--card);padding:7px 12px;font-size:16px;line-height:1.25;box-shadow:0 2px 0 #0006}
+#goal{position:fixed;left:12px;right:172px;top:calc(12px + var(--st));max-width:420px;background:var(--card);padding:7px 12px;font-size:16px;line-height:1.25;box-shadow:0 2px 0 #0006}
 #btns{position:fixed;right:12px;top:calc(12px + var(--st));display:flex;gap:8px}
 #btns button{width:44px;height:44px;background:var(--card);font:25px/1 Fell,serif;box-shadow:0 2px 0 #0006}
 #btns .off{opacity:.45;text-decoration:line-through}
@@ -76,3 +76,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #klok.krap{background:var(--brick)}
 .flits{position:fixed;right:14px;top:calc(140px + var(--st));z-index:9;background:var(--brick);color:#fbefd0;font:24px/1 Fell,serif;padding:5px 9px;pointer-events:none;animation:fl 1.5s forwards}
 @keyframes fl{0%{transform:translateY(0)}70%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
+#pauze{position:fixed;inset:0;z-index:9;background:#14120dd9;display:grid;place-content:center;padding:20px}
+#pauze div{background:var(--card);padding:22px 26px;width:min(380px,calc(100vw - 40px));text-align:center;display:grid;gap:14px;box-shadow:0 4px 0 #0007}
+#pauze h2{font:40px/1 Fell,serif;font-weight:400}
+#pauze button{min-height:50px;font:22px/1.1 Fell,serif;background:var(--brick);color:#fbefd0;padding:10px 16px}
+#pauze #pzstop{background:var(--green);font-size:18px}
+#btns{z-index:8}#btns svg{display:block;margin:auto}
+#hud:has(~#mini:not([hidden])) #btns #hint,#hud:has(~#mini:not([hidden])) #btns #mute{visibility:hidden}

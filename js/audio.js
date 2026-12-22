@@ -18,10 +18,11 @@ export function start(){
  drive=A.createWaveShaper();const k=new Float32Array(1024);for(let i=0;i<1024;i++)k[i]=Math.tanh((i/512-1)*8);drive.curve=k;const dg=A.createGain();dg.gain.value=.34;drive.connect(dg);dg.connect(bus);
  noise=A.createBuffer(1,A.sampleRate*.6,A.sampleRate);const nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
  stem=A.createGain();stem.gain.value=1.5;const sl=A.createBiquadFilter();sl.type='lowpass';sl.frequency.value=2100;stem.connect(sl);sl.connect(out);
- nextT=A.currentTime+.1;setInterval(tick,60);document.addEventListener('visibilitychange',()=>document.hidden?A.suspend():A.resume());
+ nextT=A.currentTime+.1;setInterval(tick,60);document.addEventListener('visibilitychange',()=>document.hidden?A.suspend():gepauzeerd||A.resume());
 }
 // e = hoe ver je bent, 0 tot 1
 export const music=(m,e)=>{if(e!==undefined)E=e;if(m!==mode){mode=m;step=step>>4<<4;if(M[m]?.rust)step=0}if(lp)lp.frequency.setTargetAtTime(M[mode]?.cut||16000,A.currentTime,.25)};
+let gepauzeerd=0;export function pauze(p){gepauzeerd=p;if(A)p?A.suspend():A.resume()}
 export function mute(){muted=!muted;if(out)out.gain.setTargetAtTime(muted?0:.5,A.currentTime,.05);return muted}
 function osc(type,f,t,d,g,dest,det=0,atk=.008){const o=A.createOscillator(),e=A.createGain();o.type=type;o.frequency.value=f;o.detune.value=det;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+atk);e.gain.setValueAtTime(g,t+Math.max(atk,d*.7));e.gain.linearRampToValueAtTime(.0001,t+d);o.connect(e);e.connect(dest);o.start(t);o.stop(t+d+.02);return o}
 function pluck(type,f,t,d,g,dest,det=0){const o=A.createOscillator(),e=A.createGain();o.type=type;o.frequency.value=f;o.detune.value=det;e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(e);e.connect(dest);o.start(t);o.stop(t+d);return o}
