@@ -85,14 +85,14 @@ export const story={
   if(A.id=='keet')A.hoop.forEach((t,i)=>{const o=S.hoop.includes(i);t.off=o||!S.briefvraag;t.g.visible=!o});
   if(A.id=='super')A.schap.forEach((t,i)=>{t.g.visible=S.plak.includes(i);t.off=!S.baan||S.plak.includes(i)});
   if(A.id=='ranch'){A.vast=S.vast;A.tet.visible=!S.tet;A.it.find(i=>i.id=='tet').off=!!S.tet;const d=A.dos;if(S.vast){d.position.set(0,.05,-7.2);A.dosW.x=0;A.dosW.z=-7.2;A.it.find(i=>i.id=='dossier').off=true}}
-  if(A.id=='plein'){A.sin.forEach((t,i)=>{const o=S.sap!=1||S.sin.includes(i);t.off=o;t.g.visible=!S.sin.includes(i)&&S.sap<2});A.tet.visible=!!S.tet;const j=S.pin==1;A.jordy.visible=!j;const i=A.it.find(i=>i.id=='jordy');i.off=!!S.bandje;for(const k of['rood','groen','blauw'])A.it.find(i=>i.id==k).off=!!S.bandje}
+  if(A.id=='plein'){A.sin.forEach((t,i)=>{const o=S.sap!=1||S.sin.includes(i);t.off=o;t.g.visible=!S.sin.includes(i)&&S.sap<2});A.tet.visible=!!S.tet;const j=!!S.bandje;A.jordy.visible=!j;const i=A.it.find(i=>i.id=='jordy');i.off=!!S.bandje;for(const k of['rood','groen','blauw'])A.it.find(i=>i.id==k).off=!!S.bandje}
   if(A.id=='kamer'){A.it.find(i=>i.id=='deur').off=!(S.kamer.raam&&S.kamer.koelkast&&S.kamer.bed)}
  },
  // de tijd is om
  async teLaat(G){const S=G.S;G.snd.sfx('klok');await G.say('Teun van der Kluit','ZES UUR! Waar blijf je, lampelul? De tomaten staan te gillen!');
   const a=await G.ask('Teun van der Kluit',['Nou? Kom je nog?','Alwéér? Je zou toch meteen komen?','Dit is de laatste keer dat ik bel. Sinds de vorige keer.'][Math.min(2,S.rek)],['Smeken om vijf minuten','Opgeven en gaan werken']);
   if(a==0){S.rek++;await G.say('Teun van der Kluit','Vijf minuten. Trek ik van je loon af. En van je vakantie. En van je verjaardag.');return}
-  await G.fade(1);await G.say('','Je trekt je klompen aan. Je zegt tegen jezelf dat het maar voor één zaterdag is.');await G.end(1)},
+  await G.say('','Je trekt je klompen aan. Je zegt tegen jezelf dat het maar voor één zaterdag is.');await G.end(1)},
  enter:{
   plein:hypo,
   async kas(G){if(!G.S.kasin){G.S.kasin=1;await G.say('','48 graden. De ruiten zweten. Jij ook.')}},
@@ -165,13 +165,13 @@ export const story={
     const a=await G.ask(w,q,o);if(a!=g){G.snd.sfx('fout');await G.say(w,f,'Zakken is geen schande. Blijven zitten wel. Kom maar terug.');return}G.snd.sfx('goed')}
    await G.say(w,'Geslaagd! Hier is de sleutel van De Raket.','Alleen: de grond eronder is van Eén Zwinkels. Zonder zijn handtekening kom je geen centimeter van de aarde. Hij staat er vlakbij.');S.sleutel=1},
   async jordy(G){const S=G.S;
-   if(S.pin){return}
+   if(S.bandje){return}
    if(!S.jordy){await G.say('','Een jongen op een bankje. Lijkbleek. Om hem heen lege flügels. Mensen lopen door. Eén zegt “heb ie weer mooi z’n best gedaan”. Een ander maakt een foto.');
     await G.say('Jordy','Kben nie zat. Kben Jordy.','Vijftien. Bijna. Nee, geweest. We zatte in de keet van me oom, bij de kwekerij. Pa had de krat zelluf gebracht.');S.jordy=1;
     await G.say('Jij','Ja hoor. Vijftien. En iedereen vindt het “gezellig”.','Hij heeft water nodig en iemand die hem thuisbrengt. De Ouwe Droog zit hier recht achter.');if(!S.water)return}
    if(!S.water){await G.say('Jordy','Alles draait. Ook de kerk. Is dat normaal, van de kerk?');await G.say('Jij','Eerst water. De Ouwe Droog.');return}
    if(S.water==1){await G.say('','Je helpt hem overeind en geeft hem kleine slokjes water.');S.water=2;await G.say('Jordy','Bel… bel me moeder maar. Tillefoon zit op slot.','De code is wat we ophadden. Eerst de rooie flügels hier. Dan de flessies Heineken op de pomp. Dan de blauwe bij de kerk…')}
-   if(await pin(G)){S.pin=1;await G.say('Moeder van Jordy','Is ie zat? Ach joh. Leg ’m op z’n zij, dan pak ik ’m morgen. Hij moet om zes uur in de kas.');
+   if(S.pin||await pin(G)){S.pin=1;await G.say('Moeder van Jordy','Is ie zat? Ach joh. Leg ’m op z’n zij, dan pak ik ’m morgen. Hij moet om zes uur in de kas.');
     let a=await G.ask('Moeder van Jordy','Nou, wat wil je dan?',['Hij is vijftien. Je komt hem NU halen.','Oké, morgen dan']);if(a==1){await G.say('Jij','…Nee. Weet je wat, nee. Hij is vijftien. Je komt hem nu halen.')}
     await G.say('Moeder van Jordy','…','Ja. Ja, je hebt gelijk. Ik kom eraan. Wij deden het vroeger ook, weet je. Dus dan denk je: het hoort zo.');
     await G.fade(1);S.bandje=1;G.refresh();await G.wait(.6);await G.fade(0);await G.say('','Ze komt, op haar sloffen. Ze zegt niks en legt haar jas om hem heen.','Jordy drukt je z’n Teejater-bandje in de hand. Dat had ie niet eens mogen hebben.')}},
@@ -202,7 +202,7 @@ export const story={
   async arie(G){await G.say('Oom Arie, toezicht','…zzz… nog ééntje dan… zzz…','(Op z’n trui staat: VERTROUWENSPERSOON.)')},
   async regels(G){await G.say('Keetregels','1. Om elf uur een glas water.\n2. Het water is op.\n3. Pa weet ervan.\n4. Pa heb het gebracht.')},
   async koelkast(G){await G.say('','Achtenveertig bier. Eén tomaat. Een briefje van iemands moeder: “Eten jullie ook wat?”','Het briefje is van 2011.')},
-  ...Object.fromEntries([0,1,2].map(i=>['hoop'+i,async G=>{const S=G.S;S.hoop=[...S.hoop,i];G.snd.sfx('stap');G.refresh();const n=S.hoop.length;await G.say('',['Je ruimt 46 lege flessen op. Statiegeld: meer dan je bij Teun verdient.','Weer 52 stuks. Onderop een schoolrooster, een fietssleutel en een half gebit. Een melkgebit.','Onder de laatste hoop ligt de veilingbrief. En een geboortekaartje, van iemand die hier vrijdag zat.'][n-1]);if(n==3){S.brief=1;G.snd.sfx('goed');G.refresh();await G.say('Jij','Hebbes. Wat een klerezooi. En maandag zitten ze weer gewoon op school.')}}]))},
+  ...Object.fromEntries([0,1,2].map(i=>['hoop'+i,async G=>{const S=G.S;S.hoop=[...S.hoop,i];if(S.hoop.length==3)S.brief=1;G.snd.sfx('stap');G.refresh();const n=S.hoop.length;await G.say('',['Je ruimt 46 lege flessen op. Statiegeld: meer dan je bij Teun verdient.','Weer 52 stuks. Onderop een schoolrooster, een fietssleutel en een half gebit. Een melkgebit.','Onder de laatste hoop ligt de veilingbrief. En een geboortekaartje, van iemand die hier vrijdag zat.'][n-1]);if(n==3){S.brief=1;G.snd.sfx('goed');G.refresh();await G.say('Jij','Hebbes. Wat een klerezooi. En maandag zitten ze weer gewoon op school.')}}]))},
  veiling:{uit,
   async meester(G){const S=G.S;if(S.werk){await G.say('Veilingmeester','Volgende!');return}if(S.trossen<6){await G.say('Veilingmeester','Je komt met lege handen naar een veiling. Ga plukken, lampelul. Kwekerij Van der Kluit.');return}
    if(!S.brief){await G.say('Veilingmeester','Zonder veilingbrief geen klok. Regels zijn regels, klootviool. Teun weet waar die brief leg.');return}

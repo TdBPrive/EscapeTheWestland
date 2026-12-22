@@ -5,7 +5,7 @@ import {build} from './world.js';
 import * as snd from './audio.js';
 import {story,goal,target,fresh,voortgang,LIMIET} from './story.js';
 
-const $=i=>document.getElementById(i),KEY='westland-escape',VERSIE='2.0',wait=s=>new Promise(r=>setTimeout(r,s*1000*(G.fast?0:1)));
+const $=i=>document.getElementById(i),KEY='westland-escape',VERSIE='2.1',wait=s=>new Promise(r=>setTimeout(r,s*1000*(G.fast?0:1)));
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.outputColorSpace=T.SRGBColorSpace;
 const oil=new Oil(R),cam=new T.PerspectiveCamera(70,1,.1,900);cam.rotation.order='YXZ';
 let S=fresh(),area=null,areas={},yaw=0,pit=0,busy=0,near=null,clock=0,cine=null,qual=1,vis=0;
@@ -20,12 +20,12 @@ addEventListener('resize',size);
 function get(id){return areas[id]||(areas[id]=build[id](S))}
 function enter(id,at){
  const old=area?.id;area=get(id);const s=at||area.spawn;pos.x=s[0];pos.z=s[1];yaw=s[2]||0;pit=innerHeight>innerWidth?.1:.04;
- if(id=='plein'&&!at){const p={keet:[-15,24.6],kas:[-15,24.6],veiling:[-8.5,24.6],ranch:[-2,24.6],droog:[5.5,-15.6,Math.PI],super:[28.4,-1.5,Math.PI/2],teejater:[28.4,14.3,Math.PI/2]}[old];if(p){pos.x=p[0];pos.z=p[1];yaw=p[2]||0}}
+ if(id=='plein'&&!at){const p={keet:[-15,24.6],kas:[-15,24.6],veiling:[-8.5,24.6],ranch:[-2,24.6],droog:[5.5,-15.6,Math.PI],super:[28.4,-.5,Math.PI/2],teejater:[28.4,14.3,Math.PI/2]}[old];if(p){pos.x=p[0];pos.z=p[1];yaw=p[2]||0}}
  if(id=='kas'&&old=='keet'&&!at){pos.x=8.9;pos.z=9;yaw=Math.PI/2}
  const f=area.fog;area.g.fog=new T.Fog(f[0],f[1],f[2]);area.g.background=new T.Color(f[0]);oil.u.mad.value=area.mad?.45:0;$('heat').style.opacity=area.heat?1:0;
  R.shadowMap.needsUpdate=true;S.area=id;tune();refresh();
 }
-function tune(){if(!gestart)return;snd.music({glas:'alien'}[area.id]||area.id,voortgang(S))}
+function tune(){if(!gestart)return;snd.music({glas:'alien'}[area.id]||area.id,Math.min(1,voortgang(S)/.8))}
 async function fade(on){$('fade').classList.toggle('on',on);await wait(.62)}
 async function go(id,at){busy++;await fade(1);enter(id,at);await wait(.1);await fade(0);busy--;story.enter?.[id]?.(G)}
 
