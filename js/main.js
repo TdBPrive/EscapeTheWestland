@@ -1,0 +1,131 @@
+// Motor: camera, besturing, dialoog en overgangen.
+import * as T from '../vendor/three.min.js';
+import {Oil} from './paint.js';
+import {build} from './world.js';
+import * as snd from './audio.js';
+import {story,goal,target,fresh} from './story.js';
+
+const $=i=>document.getElementById(i),KEY='westland-escape-1',wait=s=>new Promise(r=>setTimeout(r,s*1000*(G.fast?0:1)));
+const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.outputColorSpace=T.SRGBColorSpace;
+const oil=new Oil(R),cam=new T.PerspectiveCamera(70,1,.1,900);cam.rotation.order='YXZ';
+let S=fresh(),area=null,areas={},yaw=0,pit=0,busy=0,near=null,clock=0,cine=null,qual=1,vis=0;
+export const G={get S(){return S},get area(){return area},cam,snd,say,ask,go,mini,refresh,wait,toast,fade,setCine:f=>{cine=f;$('hud').classList.toggle('weg',!!f)},fast:false,use:id=>act(area.it.find(i=>i.id==id)),areas,build};
+window.G=G;
+const pos={x:0,z:0};
+
+function size(){const w=innerWidth,h=innerHeight,px=Math.min(760000*qual,w*h*Math.min(devicePixelRatio,2)**2),k=Math.sqrt(px/(w*h));
+ R.setPixelRatio(1);R.setSize(w*k|0,h*k|0,false);oil.size(w*k|0,h*k|0);cam.aspect=w/h;cam.fov=Math.min(80,Math.max(58,2*Math.atan(Math.tan(.49)/cam.aspect)*57.3));cam.updateProjectionMatrix()}
+addEventListener('resize',size);
+
+function get(id){return areas[id]||(areas[id]=build[id](S))}
+function enter(id,at){
+ const old=area?.id;area=get(id);const s=at||area.spawn;pos.x=s[0];pos.z=s[1];yaw=s[2]||0;pit=innerHeight>innerWidth?.1:.04;
+ if(id=='plein'&&!at){const p={kas:[-15,24.6],veiling:[-8.5,24.6],ranch:[-2,24.6],droog:[5.5,-15.6,Math.PI],super:[28.4,-1.5,Math.PI/2],teejater:[28.4,14.3,Math.PI/2]}[old];if(p){pos.x=p[0];pos.z=p[1];yaw=p[2]||0}}
+ const f=area.fog;area.g.fog=new T.Fog(f[0],f[1],f[2]);area.g.background=new T.Color(f[0]);oil.u.mad.value=area.mad?.45:0;$('heat').style.opacity=area.heat?1:0;
+ R.shadowMap.needsUpdate=true;S.area=id;tune();refresh();
+}
+function tune(){const n=S.werk+S.familie+S.feest;snd.music({glas:'alien'}[area.id]||area.id,n)}
+async function fade(on){$('fade').classList.toggle('on',on);await wait(.62)}
+async function go(id,at){busy++;await fade(1);enter(id,at);await wait(.1);await fade(0);busy--;story.enter?.[id]?.(G)}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function refresh(){
+ $('goal').textContent=goal(S);$('stamps').innerHTML=[['werk','W'],['familie','V'],['feest','F']].map(([k,l])=>`<i class="${S[k]?'on':''}">${l}</i>`).join('');$('stamps').hidden=!S.form;
+ const b=[];if(S.form)b.push('Uitreisformulier');if(S.trossen&&!S.werk)b.push(`Trossen: ${S.trossen} van 6`);if(S.water==1)b.push('Glas water');if(S.kaart&&!S.shirt)b.push('Volle spaarkaart');if(S.shirt)b.push('Net bloesje');if(S.bandje&&!S.feest)b.push('Teejater-bandje');if(S.sleutel)b.push('Sleutel van De Raket');
+ $('bag').replaceChildren(...b.map(t=>Object.assign(document.createElement('span'),{textContent:t})));
+ for(const a of Object.values(areas))story.dress?.(a,S);
+ if(area)tune();save();
+}
+function toast(t){return say('',t)}
+
+/* dialoog */
+let nextLine=null;
+async function say(who,...lines){busy++;for(const l of lines){$('talk').hidden=false;$('who').textContent=who;$('who').hidden=!who;$('opts').replaceChildren();$('next').hidden=false;
+  await new Promise(done=>{let i=0,full=false;const el=$('line');el.textContent='';el.setAttribute('aria-label',l);
+   const end=()=>{full=true;el.textContent=l;clearInterval(iv)},iv=setInterval(()=>{i+=2;el.textContent=l.slice(0,i);if(i%6==0)snd.sfx('tik');if(i>=l.length)end()},28);if(G.fast)end();
+   nextLine=()=>{if(!full)end();else{nextLine=null;done()}};if(G.fast)setTimeout(nextLine,0)})}
+ $('talk').hidden=true;busy--}
+async function ask(who,q,opts){busy++;$('talk').hidden=false;$('who').textContent=who;$('who').hidden=!who;$('line').textContent=q;$('next').hidden=true;
+ const r=await new Promise(done=>{$('opts').replaceChildren(...opts.map((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=e=>{e.stopPropagation();done(i)};return b}))});
+ $('opts').replaceChildren();$('talk').hidden=true;busy--;return r}
+$('talk').addEventListener('click',()=>nextLine?.());
+
+/* minigames: vult #mini, wacht op klaar(resultaat) */
+async function mini(html,setup){busy++;const m=$('mini');m.innerHTML=html;m.hidden=false;const r=await new Promise(done=>setup(m,done));m.hidden=true;m.innerHTML='';busy--;return r}
+
+async function act(i){if(!i||busy)return;snd.sfx('tik');const f=story.act[area.id]?.[i.id];if(!f)return;busy++;
+ if(!i.go){const dx=i.x-pos.x,dz=i.z-pos.z,y0=yaw,p0=pit;let ty=Math.atan2(-dx,-dz);while(ty-y0>Math.PI)ty-=6.2832;while(ty-y0<-Math.PI)ty+=6.2832;const tp=Math.atan2((i.y||1.5)-1.68,Math.hypot(dx,dz)+.3)-(innerHeight>innerWidth?.13:.1);
+  for(let k=1;k<=12&&!G.fast;k++){const e=k/12;yaw=y0+(ty-y0)*e;pit=p0+(tp-p0)*e;await wait(.016)}}
+ try{await f(G,i)}finally{busy--;refresh()}}
+$('act').onclick=()=>act(near);
+
+/* besturing */
+const keys={},P={};let st=null,lk=null;
+const cv=$('c');
+cv.addEventListener('pointerdown',e=>{if(busy)return;cv.setPointerCapture(e.pointerId);const p={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now()};
+ if(e.pointerType!='mouse'&&e.clientX<innerWidth*.45&&!st){st=p;p.id=e.pointerId;const s=$('stick');s.classList.add('on');s.style.left=p.x+'px';s.style.top=p.y+'px';s.style.bottom='auto'}else if(!lk){lk=p;p.id=e.pointerId}});
+cv.addEventListener('pointermove',e=>{if(st?.id==e.pointerId){st.x=e.clientX;st.y=e.clientY;const d=Math.hypot(st.x-st.x0,st.y-st.y0),k=Math.min(1,46/(d||1));$('stick').firstElementChild.style.transform=`translate(${(st.x-st.x0)*k}px,${(st.y-st.y0)*k}px)`}
+ if(lk?.id==e.pointerId){const s=e.pointerType=='mouse'?.0042:.0062;if(!busy){yaw-=(e.clientX-lk.x)*s;pit=Math.max(-1,Math.min(1,pit-(e.clientY-lk.y)*s*.8))}lk.x=e.clientX;lk.y=e.clientY}});
+const up=e=>{const p=st?.id==e.pointerId?st:lk?.id==e.pointerId?lk:null;if(!p)return;
+ if(p==st){st=null;$('stick').classList.remove('on');$('stick').firstElementChild.style.transform=''}else lk=null;
+ if(e.type=='pointerup'&&performance.now()-p.t<280&&Math.hypot(p.x-p.x0,p.y-p.y0)<10&&!busy){ // tikken op iets
+  let best=null,bd=95;for(const i of vislist()){const d=Math.hypot(i.sx-p.x,i.sy-p.y);if(d<bd){bd=d;best=i}}if(best)act(best)}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.repeat)return;if((e.code=='KeyE'||e.code=='Space'||e.code=='Enter')&&!$('talk').hidden&&nextLine&&document.activeElement?.parentNode?.id!='opts'){e.preventDefault();nextLine()}else if(e.code=='KeyE')act(near);if(/^Digit[1-9]$/.test(e.code))$('opts').children[+e.code[5]-1]?.click()});
+addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0;st=lk=null});
+document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());
+
+const v=new T.Vector3;
+function proj(i){v.set(i.x,i.y,i.z).project(cam);i.sx=(v.x+1)/2*innerWidth;i.sy=(1-v.y)/2*innerHeight;i.front=v.z<1;i.dist=Math.hypot(i.x-pos.x,i.z-pos.z);return i}
+const live=()=>area.it.filter(i=>!i.off&&(!i.show||i.show(S)));
+const vislist=()=>live().map(proj).filter(i=>i.front&&i.dist<i.r+.4);
+export function free(a,x,z,r=.38){if(x<a.bound[0]+r||x>a.bound[1]-r||z<a.bound[2]+r||z>a.bound[3]-r)return false;
+ for(const b of a.col){const dx=x-b.x,dz=z-b.z,lx=dx*b.c-dz*b.s,lz=dx*b.s+dz*b.c,qx=Math.max(Math.abs(lx)-b.w,0),qz=Math.max(Math.abs(lz)-b.d,0);if(qx*qx+qz*qz<r*r)return false}return true}
+G.free=free;
+let lab={},walk=0,hintT=0;
+function move(dt){
+ let mx=0,mz=0;if(st){const d=Math.hypot(st.x-st.x0,st.y-st.y0);if(d>7){const k=Math.min(1,d/50)/d;mx=(st.x-st.x0)*k;mz=(st.y-st.y0)*k}}
+ mx+=(keys.KeyD||0)-(keys.KeyA||0);mz+=(keys.KeyS||keys.ArrowDown||0)-(keys.KeyW||keys.ArrowUp||0);yaw+=((keys.ArrowLeft||0)-(keys.ArrowRight||0))*dt*2;
+ const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}if(l<.02)return;
+ const sp=5.4*dt,c=Math.cos(yaw),s=Math.sin(yaw),dx=(mx*c+mz*s)*sp,dz=(-mx*s+mz*c)*sp;
+ if(free(area,pos.x+dx,pos.z+dz)){pos.x+=dx;pos.z+=dz}else if(free(area,pos.x+dx,pos.z))pos.x+=dx;else if(free(area,pos.x,pos.z+dz))pos.z+=dz;
+ else for(const o of[.7,-.7,1.2,-1.2]){const a=dx*Math.cos(o)-dz*Math.sin(o),b=dx*Math.sin(o)+dz*Math.cos(o);if(free(area,pos.x+a*.6,pos.z+b*.6)){pos.x+=a*.6;pos.z+=b*.6;break}}
+ const w0=walk;walk+=sp*Math.min(1,l);if((w0/1.7|0)!=(walk/1.7|0))snd.sfx('stap');
+}
+function hud(){
+ near=null;const vl=busy?[]:vislist();let bd=1e9;
+ for(const i of vl){const d=Math.abs(i.sx/innerWidth-.5)*4+i.dist*.5;if(i.sx>-40&&i.sx<innerWidth+40&&d<bd){bd=d;near=i}}
+ const b=$('act');b.hidden=!near;if(near&&b.textContent!=near.label)b.textContent=near.label;
+ const seen={};if(!busy)for(const i of live()){proj(i);if(i==near||!i.front||i.dist>11||i.dist<i.r*.6||i.sx<0||i.sx>innerWidth||i.sy<150||i.sy>innerHeight-110)continue;seen[i.id]=1;let e=lab[i.id];if(!e){e=lab[i.id]=document.createElement('span');$('labels').append(e)}
+  e.textContent=i.label;e.style.opacity=Math.min(1,(11-i.dist)/3);e.style.transform=`translate(${i.sx|0}px,${i.sy|0}px) translate(-50%,-50%)`}
+ for(const k in lab)if(!seen[k]){lab[k].remove();delete lab[k]}
+ const a=$('arrow');if(hintT>clock&&!busy){let id=target(S,area.id),i=area.it.find(q=>q.id==id&&!q.off);if(i){proj(i);let x=i.sx,y=i.sy;if(!i.front){x=innerWidth-x;y=innerHeight*.5;x=x<innerWidth/2?0:innerWidth}
+  a.hidden=false;const hw=a.offsetWidth/2+8;x=Math.max(hw,Math.min(innerWidth-hw,x));y=Math.max(170,Math.min(innerHeight-130,y-34));a.textContent=(x<=hw+1?'← ':'')+'Die kant op'+(x>=innerWidth-hw-1?' →':'');a.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`}else a.hidden=true}else a.hidden=true;
+}
+$('hint').onclick=async()=>{if(busy)return;hintT=clock+9;S.hints++;await say('Je geweten',story.hint(S,area.id));hintT=clock+9};
+$('mute').onclick=()=>$('mute').classList.toggle('off',snd.mute());
+
+/* lus */
+let last=0,acc=0,fr=0;
+function frame(dt){
+ clock+=dt;if(!busy){move(dt);S.tijd+=dt}
+ for(const f of area.upd)f(clock);
+ if(cine)cine(dt,clock);else{cam.position.set(pos.x,1.68+Math.sin(walk*3.7)*.028,pos.z);cam.rotation.set(pit,yaw,0)}
+ cam.updateMatrixWorld();oil.u.time.value=clock;hud();
+}
+function loop(t){if(!G.stop)requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);
+ if(!document.hidden&&t-last<500){acc+=t-last;fr++;if(fr>=70){const f=fr*1000/acc;if(f<34&&qual>.35){qual*=.78;size()}acc=fr=0}}last=t;
+ frame(dt);oil.render(area.g,cam)}
+G.frame=(dt=.016)=>{frame(dt);oil.render(area.g,cam)};G.pos=pos;G.look=(y,p=0)=>{yaw=y;pit=p};G.busy=()=>busy;
+
+/* start en einde */
+async function begin(ns){snd.start();S=ns;for(const k in areas){delete areas[k]}enter(S.area=='kamer'||S.area=='glas'?'plein':S.area||'plein');$('title').classList.add('go');$('hud').hidden=false;busy++;await wait(1.7);$('title').hidden=true;busy--;story.begin(G)}
+G.end=async()=>{busy++;await fade(1);const mm=Math.floor(S.tijd/60),ss=String(Math.floor(S.tijd%60)).padStart(2,'0');$('hud').hidden=true;snd.music('eind');
+ const n=S.loop+1;S=fresh(n);save();$('title').hidden=false;$('title').classList.remove('go');$('cont').hidden=true;$('ik').removeAttribute('hidden');
+ $('plaque').querySelector('h1').textContent='Jonge Westlander op het plein';$('sub').textContent=`Olieverf op doek, 1904 tot heden. Vaste collectie, wordt niet uitgeleend. Ontsnapt in ${mm}:${ss}. Aantal keer ontsnapt: ${n}. Aantal keer weg: 0.`;
+ $('start').textContent='Nog een keer ontsnappen';$('start').onclick=()=>begin(fresh(n));$('how').textContent='Het helpt niet.';await wait(.4);await fade(0);busy--};
+size();enter('plein');
+let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(old&&(old.form||old.loop)){const o={...fresh(),...old};if(o.form){$('cont').hidden=false;$('cont').onclick=()=>begin(o)}$('start').onclick=()=>begin(fresh(o.loop))}else $('start').onclick=()=>begin(fresh());
+document.fonts?.ready.then(async()=>{await Promise.allSettled([document.fonts.load('20px Fell'),document.fonts.load('20px Alegreya')]);delete areas.plein;enter('plein');G.ready=true;$('start').disabled=false;$('start').textContent='Stap het schilderij in'});
+if(!new URLSearchParams(location.search).has('stil'))requestAnimationFrame(loop);

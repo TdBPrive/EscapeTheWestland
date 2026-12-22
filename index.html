@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Ontsnap uit het Westland</title>
+<meta name="claude:search" content="Een korte 3D escape game in de browser, geschilderd als een oud olieverfschilderij van het plein in Naaldwijk. Je speelt een jonge Westlander met een kamer in Rotterdam en verzamelt drie stempels om weg te mogen. Sarcastisch, plat Westlands, met puzzels, minigames, muziek van draaiorgel tot hardcore, en aliens.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b1812">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<div id="heat"></div>
+
+<div id="hud" hidden>
+  <div id="goal" role="status"></div>
+  <div id="stamps"></div>
+  <div id="btns">
+    <button id="hint" aria-label="Hint">?</button>
+    <button id="mute" aria-label="Muziek aan of uit">♪</button>
+  </div>
+  <div id="bag"></div>
+  <div id="stick"><i></i></div>
+  <button id="act" hidden></button>
+  <div id="arrow" hidden></div>
+</div>
+
+<div id="mini" hidden></div>
+
+<div id="talk" hidden>
+  <b id="who"></b><p id="line"></p><div id="opts"></div><span id="next">tik om verder te gaan</span>
+</div>
+
+<div id="fade"></div>
+
+<div id="title">
+  <div id="frame"><img id="pic" src="assets/schilderij.jpg" alt="Schilderij van het plein in Naaldwijk met de Oude Kerk, het raadhuis en een vrouw in dracht"><svg id="ik" hidden viewBox="0 0 40 100" aria-label="Jij, in het schilderij"><g fill="#2c3a44"><path d="M11 32q9-9 18 0l3 32-5 1-2-14 0 47H21l-1-28-2 28h-5l0-47-2 14-5-1z"/><path fill="#5b4632" d="M13 14q7-11 14 0v9q-7 6-14 0z"/><path fill="#8d3f2a" d="M10 40h20v14H10z" opacity=".85"/></g></svg></div>
+  <div id="plaque">
+    <h1>Ontsnap uit het Westland</h1>
+    <p id="sub">Olieverf, tomaten en slechte beslissingen. Ongeveer tien minuten. Grof taalgebruik en zwarte humor, 16+.</p>
+    <button id="start" disabled>De verf droogt nog…</button>
+    <button id="cont" hidden>Verder waar je vastzat</button>
+    <small id="how">Links slepen is lopen, rechts slepen is kijken. Op de computer: WASD, muis en E. Zet je geluid aan.</small>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
