@@ -5,7 +5,7 @@ import {build} from './world.js';
 import * as snd from './audio.js';
 import {story,goal,target,fresh,voortgang,LIMIET} from './story.js';
 
-const $=i=>document.getElementById(i),KEY='westland-escape',VERSIE='3.1',wait=s=>new Promise(r=>setTimeout(r,s*1000*(G.fast?0:1)));
+const $=i=>document.getElementById(i),KEY='westland-escape',VERSIE='3.2',wait=s=>new Promise(r=>setTimeout(r,s*1000*(G.fast?0:1)));
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.outputColorSpace=T.SRGBColorSpace;
 const oil=new Oil(R),cam=new T.PerspectiveCamera(70,1,.1,900);cam.rotation.order='YXZ';
 let S=fresh(),area=null,areas={},yaw=0,pit=0,busy=0,near=null,clock=0,cine=null,qual=1,vis=0;
@@ -25,7 +25,7 @@ function enter(id,at){
  const f=area.fog;area.g.fog=new T.Fog(f[0],f[1],f[2]);area.g.background=new T.Color(f[0]);oil.u.mad.value=area.mad?.45:0;$('heat').style.opacity=area.heat?1:0;
  R.shadowMap.needsUpdate=true;S.area=id;tune();refresh();
 }
-function tune(){if(!gestart)return;snd.music({glas:'alien'}[area.id]||area.id,Math.min(1,voortgang(S)/.8))}
+function tune(){if(!gestart)return;snd.music({glas:'alien'}[area.id]||(S.econ==1||S.econ==2?'kamer':area.id),Math.min(1,voortgang(S)/.8))}
 async function fade(on){$('fade').classList.toggle('on',on);await wait(.62)}
 async function go(id,at){busy++;await fade(1);enter(id,at);await wait(.1);await fade(0);busy--;story.enter?.[id]?.(G)}
 
@@ -56,7 +56,7 @@ $('talk').addEventListener('click',()=>nextLine?.());
 /* minigames: vult #mini, wacht op klaar(resultaat) */
 async function mini(html,setup){busy++;const m=$('mini');m.innerHTML=html;m.hidden=false;const r=await new Promise(done=>setup(m,done));m.hidden=true;m.innerHTML='';m.verder=null;busy--;return r}
 
-async function act(i){if(!i||busy)return;snd.sfx('tik');const f=story.act[area.id]?.[i.id];if(!f)return;busy++;
+async function act(i){if(!i||busy)return;snd.sfx('tik');const dicht=story.blok(S,area.id,i.id);if(dicht){await say(...dicht);return}const f=story.act[area.id]?.[i.id];if(!f)return;busy++;
  if(!i.go){const dx=i.x-pos.x,dz=i.z-pos.z,y0=yaw,p0=pit;let ty=Math.atan2(-dx,-dz);while(ty-y0>Math.PI)ty-=6.2832;while(ty-y0<-Math.PI)ty+=6.2832;const tp=Math.atan2((i.y||1.5)-1.68,Math.hypot(dx,dz)+.3)-(innerHeight>innerWidth?.13:.1);
   for(let k=1;k<=12&&!G.fast;k++){const e=k/12;yaw=y0+(ty-y0)*e;pit=p0+(tp-p0)*e;await wait(.016)}}
  try{await f(G,i)}finally{busy--;refresh()}}

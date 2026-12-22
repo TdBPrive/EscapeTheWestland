@@ -83,3 +83,6 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #pauze #pzstop{background:var(--green);font-size:18px}
 #btns{z-index:8}#btns svg{display:block;margin:auto}
 #hud:has(~#mini:not([hidden])) #btns #hint,#hud:has(~#mini:not([hidden])) #btns #mute{visibility:hidden}
+.toren{width:min(290px,72vw,calc((100vh - 300px)*1.14));aspect-ratio:240/210}
+.klaus{display:grid;gap:6px;width:min(400px,calc(100vw - 32px))}.klaus button{background:var(--card);color:var(--ink);min-height:42px;padding:5px 12px;font-size:17px;line-height:1.15;text-align:left}.klaus .weg{background:#6b2a1c;color:#f0e2bd;text-decoration:line-through}
+@media(max-height:480px){.klaus{grid-template-columns:1fr 1fr;width:min(660px,calc(100vw - 32px))}.klaus button{font-size:15px;min-height:38px}}
