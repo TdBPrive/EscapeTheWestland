@@ -127,3 +127,5 @@ export function gevelvlag(A,x,y,z,ry,w=1.5){const dx=Math.sin(ry),dz=Math.cos(ry
 export function doek(w=1.5){const o=M(new T.PlaneGeometry(w,w/1.5),vlagMat());o.castShadow=false;return o}
 // slinger met vlaggetjes
 export function slinger(A,a,b,n=11,zak=.7){const s=new T.Shape;s.moveTo(-.2,0);s.lineTo(.2,0);s.lineTo(0,-.42);const g=new T.ShapeGeometry(s),q=i=>{const k=i/n;return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k-Math.sin(k*Math.PI)*zak,a[2]+(b[2]-a[2])*k]},ry=Math.atan2(-(b[2]-a[2]),b[0]-a[0]);for(let i=0;i<n;i++){bar(A.st,q(i),q(i+1),.012,mat('#e6e0cd'),.012,3);const m=q(i+.5);A.s(M(g,mat(i%2?'#f4efdf':'#4fa045',{two:1})),m[0],m[1],m[2],ry)}}
+// een hoopje statiegeld dat je kunt oprapen
+export function raapsel(A,id,x,z){const g=new T.Group;for(let i=0;i<5;i++){const a=i*1.25+rnd(),f=pijpje(i%3?'#2f6b3a':'#6b4226');at(g,f,Math.cos(a)*.2,i%2?.07:0,Math.sin(a)*.2,0,rnd()*6,i%2?1.571:0)}const b=bake(g);b.scale.setScalar(1.25);A.add(b,x,0,z);(A.raap||=[]).push(A.use('raap-'+id,x,z,{label:'Leeg goed rapen',y:.3,r:1.7,g:b,raap:1}))}
