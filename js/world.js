@@ -428,7 +428,7 @@ glas(){
  mast(A,-7.4,-1.6,5,2.4,.3);
  // gereedschap van de kwekers
  {const g=new T.Group,q=mat('#8d9a9a');at(g,box(2.4,.1,1,q),0,.95,0);for(const a of[-1.1,1.1])for(const b of[-.4,.4])bar(g,[a,0,b],[a*.9,.95,b],.05,q);for(const[a,f]of[[-.8,'#d8a985'],[-.2,'#e0b48f'],[.4,'#c9966f']]){at(g,cyl(.17,.17,.5,mat('#cfe0d4',{op:.3}),14),a,1.25,0);const p=person({coat:pick(['#33566b','#8d3f2a','#4e6f5b']),skin:f,s:.2,hat:'pet'});p.position.set(a,1.02,0);g.add(p);at(g,cyl(.18,.18,.05,mat('#d9ab58'),14),a,1.52,0)}at(g,cyl(.15,.12,.3,mat('#4e6f3f')),.95,1.15,0);bar(g,[.95,1.2,0],[1.3,1.4,.1],.03,mat('#4e6f3f'));at(g,sign(['PARTIJ 2026','NOG EFFE LATEN HANGEN'],1.4,.45,'#e3d3a9','#1c211e'),0,.65,.52);st(g,-3.9,0,2.4,.7);A.wall(-3.9,2.4,2.5,1.2,.7)}
- A.baas=put(A,alien({s:1.35}),0,1.2,0,2);put(A,alien(),-3.6,-.6,.5,2);put(A,alien({s:1.1}),5.8,-.9,-.6,2);put(A,alien({s:.95}),-6.6,1.2,1.1,2);A.use('baas',0,1.2,{label:'De Kweker',y:2.4,r:3.2});return A.done();
+ A.baas=put(A,alien({s:1.35}),0,1.2,0,2);put(A,alien(),-3.6,-.6,.5,2);put(A,alien({s:1.1}),5.8,-.9,-.6,2);put(A,alien({s:.95}),-6.6,1.2,1.1,2);A.use('baas',0,1.2,{label:'Sjaak van der Trostak, Hoofdkweker',y:2.4,r:3.2});return A.done();
 },
 jarig(){
  setSeed(131);const A=new Area({id:'jarig',spawn:[0,4.6,0],fog:['#8a6a48',9,34]}),st=(...a)=>A.s(...a);room(A,11,11,2.8,mat('#b9a06a'),mat('#7a4a3a'),mat('#ddd3b8'),{trim:'#5b3a24',wain:woodv('#6b4328')});A.light('#ffe6bd','#6a5038','#ffcf8c',[3,7,5],1.5);

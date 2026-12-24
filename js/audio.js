@@ -151,7 +151,7 @@ const V={a:[760,1180],o:[470,820],u:[340,980],e:[530,1650],i:[330,1950],y:[330,1
 const vrouw=/Riek|Bep|Neel|Ans|Moeder|Meisje|Vrouw/,laag=/Tet|Teun|Schraper|Arie|Uitsmijter|Koornicht/;
 export function mompel(wie,tekst){
  if(!A||A.state!='running'||!wie||muted)return()=>{};let h=7;for(const c of wie)h=(h*31+c.charCodeAt(0))%997;
- const al=/Kweker|deur/.test(wie),jong=/Jordy|Jij|Rinus/.test(wie),f0=(al?70:vrouw.test(wie)?185:laag.test(wie)?82:jong?128:105)*(1+(h%21-10)/90),g=A.createGain();g.gain.value=.9;g.connect(stem);
+ const al=/Kweker|Trostak|deur/.test(wie),jong=/Jordy|Jij|Rinus/.test(wie),f0=(al?70:vrouw.test(wie)?185:laag.test(wie)?82:jong?128:105)*(1+(h%21-10)/90),g=A.createGain();g.gain.value=.9;g.connect(stem);
  const o=A.createOscillator(),o2=A.createOscillator(),a=A.createGain(),mix=A.createGain(),F=[0,1].map(i=>{const b=A.createBiquadFilter();b.type='bandpass';b.Q.value=i?7:5;const v=A.createGain();v.gain.value=i?.55:1.3;b.connect(v);v.connect(g);return b}),dof=A.createBiquadFilter();dof.type='lowpass';dof.frequency.value=420;const dg=A.createGain();dg.gain.value=.5;
  o.type='sawtooth';o2.type='square';o2.detune.value=-9;mix.gain.value=.5;o.connect(a);o2.connect(mix);mix.connect(a);for(const f of F)a.connect(f);a.connect(dof);dof.connect(dg);dg.connect(g);a.gain.value=0;
  let t=A.currentTime+.03;const t0=t,max=Math.min(3.4,.5+tekst.length*.034),w=tekst.toLowerCase().replace(/[^a-z ?!.]/g,'').replace(/aa|ei|ij/g,'A').replace(/oe|uu/g,'u').replace(/ee|eu/g,'e').replace(/oo|ou|au/g,'o').replace(/ie/g,'i');let n=0;const tot=w.length;
