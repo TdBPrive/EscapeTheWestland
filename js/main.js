@@ -59,7 +59,9 @@ async function ask(who,q,opts){busy++;$('talk').hidden=false;$('who').textConten
 $('talk').addEventListener('click',()=>nextLine?.());
 
 /* minigames: vult #mini, wacht op klaar(resultaat) */
-async function mini(html,setup){busy++;const m=$('mini');m.innerHTML=html;m.hidden=false;const r=await new Promise(done=>setup(m,done));m.hidden=true;m.innerHTML='';for(const k of Object.keys(m))delete m[k];busy--;return r}
+// de klok loopt pas als je de uitleg gelezen hebt en zelf begint
+let bezig=0;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{if(!$('mini').hidden&&!G.pauze)bezig=1},true);
+async function mini(html,setup){busy++;bezig=0;const m=$('mini');m.innerHTML=html;m.hidden=false;const r=await new Promise(done=>setup(m,done));m.hidden=true;m.innerHTML='';for(const k of Object.keys(m))delete m[k];busy--;return r}
 
 async function act(i){if(!i||busy)return;snd.sfx('tik');const dicht=story.blok(S,area.id,i.id);if(dicht){await say(...dicht);return}const f=i.raap?story.raap:story.act[area.id]?.[i.id];if(!f)return;busy++;
  if(!i.go){const dx=i.x-pos.x,dz=i.z-pos.z,y0=yaw,p0=pit;let ty=Math.atan2(-dx,-dz);while(ty-y0>Math.PI)ty-=6.2832;while(ty-y0<-Math.PI)ty+=6.2832;const tp=Math.atan2((i.y||1.5)-1.68,Math.hypot(dx,dz)+.3)-(innerHeight>innerWidth?.13:.1);
@@ -133,7 +135,7 @@ function leven(dt){const bg=$('talk').hidden?'':$('who').textContent,pr=area.pra
   if(!ligt&&!r.pad&&m.parent==area.g&&r.pose!='til'&&r.maat===undefined){let a=(spreekt?Math.atan2(dx,dz):r.ry)-m.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));m.rotation.y+=a*Math.min(1,dt*(spreekt?5:1.2))}leef(m,clock,dt,o)}}
 let dagt=0,last=0,acc=0,fr=0;
 function frame(dt){
- clock+=dt;if(gestart&&!cine){S.tijd+=dt;klok()}if(!busy)move(dt);
+ clock+=dt;if(gestart&&!cine){const stil=busy>0&&($('mini').hidden||!bezig);if(!stil)S.tijd+=dt;$('klok').classList.toggle('stil',stil);klok()}if(!busy)move(dt);
  for(const f of area.upd)f(clock);leven(dt);
  if(cine)cine(dt,clock);else{cam.position.set(pos.x,1.68+Math.sin(walk*3.7)*.028,pos.z);cam.rotation.set(pit,yaw,0)}
  if((dagt-=dt)<0){dagt=.4;dag()}cam.updateMatrixWorld();oil.u.time.value=clock;oil.u.mad.value=S.sap==1?1.1:area.mad?.45:0;hud();

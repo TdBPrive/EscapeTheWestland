@@ -99,3 +99,4 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #plaatje{position:fixed;inset:0;z-index:12;background:#14120df2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(14px + var(--st)) 14px calc(14px + var(--sb));color:#f0e2bd;text-align:center}
 #plaatje img{max-width:100%;max-height:calc(100% - 110px);user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default;pointer-events:auto}
 #plaatje button{min-height:46px;padding:8px 24px;background:var(--brick);color:#fbefd0;font:20px/1 Fell,serif}
+#klok.stil{opacity:.5}

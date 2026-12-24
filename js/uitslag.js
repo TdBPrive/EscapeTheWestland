@@ -7,7 +7,7 @@ const TITELS=[
  [u=>u.S.econ==3,'Sloper van het Westland','Eén hotel plat, één economie erachteraan.'],
  [u=>u.S.rek>=3,'Beroepssmeker','Teun neemt niet meer op.'],
  [u=>u.S.hints>=8,'Halve Hagenees','Vroeg de weg. In zijn eigen dorp.'],
- [u=>u.S.tijd<960,'Vlugge Vlerk','Zo snel weg dat z’n moeder het nog niet weet.'],
+ [u=>u.S.tijd<720,'Vlugge Vlerk','Zo snel weg dat z’n moeder het nog niet weet.'],
  [u=>u.S.torenbetrapt,'Klokkenluider van Naaldwijk','Betrapt door de koster. En door God.'],
  [u=>u.S.dienstn>=24,'Tuinder in Hart en Nieren','Sorteert foutloos. Komt dus nooit meer weg.'],
  [u=>u.S.gokwinst>=240,'Handelaar in Minuten','Tedward wil hem overnemen.'],

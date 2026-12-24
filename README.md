@@ -7,7 +7,7 @@ Een korte 3D escape game in de browser, in de stijl van een oud olieverfschilder
 - Telefoon: links slepen is lopen, rechts slepen is kijken, op de rode knop tikken om iets te doen.
 - Computer: WASD, muis slepen om te kijken, E om iets te doen.
 - `?` geeft een vage hint. Nog een keer drukken geeft een echte hint, maar kost een halve minuut. Je voortgang wordt in je eigen browser bewaard, ook als je halverwege weggaat.
-- Je hebt 30 minuten voordat je moet werken. Smeken om extra tijd mag.
+- Je hebt 30 minuten voordat je moet werken. Smeken om extra tijd mag. De klok loopt alleen als je rondloopt of met een puzzel bezig bent, niet tijdens gesprekken en uitleg.
 - Pauze: de knop rechtsboven, of Escape of P op de computer.
 - Extra tijd is te vinden. Hoe, dat zoek je zelf maar uit.
 
