@@ -106,3 +106,17 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #hintkaart i{position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--brick);transform-origin:left;animation:aftel 5s linear forwards}
 @keyframes aftel{to{transform:scaleX(0)}}
 @media(max-height:480px){#hintkaart{top:calc(64px + var(--st))}}
+#mini:has(.vaar){background:linear-gradient(#0000 45%,#14120dcc);place-content:end center;padding-bottom:calc(20px + var(--sb))}
+.vaar{display:grid;justify-items:center;gap:10px;position:relative;width:min(460px,calc(100vw - 24px))}
+.vaar b{font:400 22px/1 Fell,serif;background:#14120dcc;padding:6px 14px}.vaar b.let{background:var(--brick)}.vaar p{background:var(--card);color:var(--ink);font-size:20px;line-height:1.2;padding:10px 16px;min-height:44px;width:100%;max-width:none!important}
+.vk{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%}.vk[hidden]{display:none}.vk button{min-height:62px;background:var(--green);color:#f0e2bd;font:18px/1.05 Fell,serif}.vk button:nth-child(2){background:var(--brick)}.vk button:last-child{grid-column:1/4;min-height:52px;background:#4e7a3a}
+.pep{position:absolute;bottom:calc(100% + 14px);background:#efe6cd;color:var(--ink);font:20px/1 Fell,serif;padding:16px 20px;box-shadow:0 4px 0 #0008}
+.lid{position:fixed;left:0;right:0;top:0;height:0;background:#0c0a08;pointer-events:none;border-radius:0 0 50% 50%/0 0 60px 60px}.lid.o{top:auto;bottom:0;border-radius:50% 50% 0 0/60px 60px 0 0}
+.kr{width:min(400px,calc(100vw - 24px),calc((100vh - 270px)*1.35));overflow:visible}.oom{transition:transform .55s,opacity .4s;cursor:pointer}
+.pl{width:min(420px,calc(100vw - 24px),calc((100vh - 220px)*1.9));touch-action:none;cursor:grab}
+@media(max-height:480px){.vaar{width:min(620px,94vw);gap:6px}.vaar p{font-size:17px;padding:6px 12px;min-height:0}.vk{grid-template-columns:repeat(4,1fr)}.vk button,.vk button:last-child{grid-column:auto;min-height:48px}}
+#mini:has(.vaar)::before{display:none}
+#mute small{display:block;font:12px/1 Alegreya,serif;margin-top:1px}#btns .off{text-decoration:none}#btns .off small{text-decoration:line-through}
+#pauze .pzk{background:#0000;color:var(--ink);box-shadow:inset 0 0 0 2px #6b5a3a;font-size:18px;min-height:46px}
+@media(max-height:480px){#pauze div{padding:12px 20px;gap:8px;grid-template-columns:1fr 1fr;width:min(560px,96vw)}#pauze h2,#pauze p{grid-column:1/3}#pauze button{min-height:44px}}
+#mini p{max-width:min(380px,calc(100vw - 64px))}

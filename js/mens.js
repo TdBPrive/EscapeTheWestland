@@ -30,7 +30,7 @@ function reik(r,i,h){const s=i?1:-1,A=i?AR:AL,O=i?OR:OL,S=r.rust[A],E=r.rust[O],
  a2.set(s*(hoog?1:.55),hoog?-.15:-.35,hoog?-.1:-.65).addScaledVector(a1,-a2.dot(a1)).normalize();a3.copy(a1).multiplyScalar(u).addScaledVector(a2,w);a4.copy(a1).multiplyScalar(d).sub(a3).normalize();
  q1.setFromUnitVectors(a2.copy(E).sub(S).normalize(),a3.normalize());q2.setFromUnitVectors(a2.copy(H).sub(E).normalize(),a4);r.B[A].quaternion.copy(q1);r.B[O].quaternion.copy(q1.invert().multiply(q2))}
 
-const HOUD={rust:[[.3,.81,.05],[.3,.81,.05]],zij:[[.19,1.0,.13],[.19,1.0,.13]],kruis:[[-.12,1.17,.25],[-.1,1.24,.23]],beker:[[.3,.81,.05],[.17,1.2,.33]],til:[[.33,1.98,.02],[.33,1.98,.02]],zwaai:[[.3,.81,.05],[.44,1.78,.12]],juich:[[.33,1.9,.08],[.36,1.94,.08]],speel:[[.17,1.1,.42],[.17,1.1,.42]],loop:[[.29,.84,.05],[.29,.84,.05]],bord:[[.06,1.13,.33],[.12,1.09,.3]],lig:[[.3,.81,.05],[.1,1.12,.2]]};
+const HOUD={rust:[[.3,.81,.05],[.3,.81,.05]],zij:[[.19,1.0,.13],[.19,1.0,.13]],kruis:[[-.12,1.17,.25],[-.1,1.24,.23]],beker:[[.3,.81,.05],[.17,1.2,.33]],til:[[.33,1.98,.02],[.33,1.98,.02]],zwaai:[[.3,.81,.05],[.44,1.78,.12]],juich:[[.33,1.9,.08],[.36,1.94,.08]],speel:[[.17,1.1,.42],[.17,1.1,.42]],loop:[[.29,.84,.05],[.29,.84,.05]],bord:[[.06,1.13,.33],[.12,1.09,.3]],lig:[[.3,.81,.05],[.1,1.12,.2]],zit:[[-.13,1.02,.36],[-.13,1.0,.38]]};
 
 export function leef(m,t,dt,o={}){const r=m.r,B=r.B,s=Math.sin,T1=t*r.v+r.f,ligt=Math.abs(m.rotation.x)>1;dt=Math.min(dt,.1);const e=Math.min(1,dt*7);
  r.praat+=((o.praat?1:0)-r.praat)*Math.min(1,dt*6);const pr=r.praat,loopt=r.loopt||0,mt=o.maat;
@@ -39,6 +39,7 @@ export function leef(m,t,dt,o={}){const r=m.r,B=r.B,s=Math.sin,T1=t*r.v+r.f,ligt
  B[BORST].rotation.set(.012*s(T1*1.6)+pr*.05*s(T1*1.1)+(loopt?.06:0)+(mt!==undefined?.07*s(mt*Math.PI):0),.07*s(T1*.41)*(1-loopt)-loopt*s(r.stap)*.16+pr*.09*s(T1*1.7),-g*.055+(mt!==undefined?.08*s(mt*Math.PI/2+r.f):0));const ad=1+.014*s(T1*1.75);B[BORST].scale.set(ad,1,1+(ad-1)*2);
  if(loopt){const p=r.stap;[[BL,KL,p],[BR,KR,p+Math.PI]].forEach(([b,k,f])=>{B[b].rotation.set(-s(f)*.5,0,0);B[k].rotation.x=Math.max(0,s(f-1.25))*.95})}
  else{B[BL].rotation.set(0,0,-g*.035-hx*.9);B[BR].rotation.set(0,0,-g*.035-hx*.9);B[KL].rotation.x=g>0?.1*g:0;B[BL].rotation.x=g>0?-.07*g:0;B[KR].rotation.x=g<0?-.1*g:0;B[BR].rotation.x=g<0?.07*g:0}
+ if(r.zit){B[HEUP].position.y-=.4;B[BL].rotation.set(-1.52,-.1,0);B[BR].rotation.set(-1.52,.1,0);B[KL].rotation.x=B[KR].rotation.x=1.5}
  // kijken: naar jou als je dichtbij bent, anders wat om zich heen
  let kn=.05*s(T1*.5);if(o.kijk!==undefined){r.kijkd=o.kijk;kn=o.knik||0}else if((r.wissel-=dt)<0){r.wissel=rr(1.6,5);r.kijkd=rnd()<.35?0:rr(-.75,.75)}r.kijk+=(r.kijkd-r.kijk)*Math.min(1,dt*4.5);
  B[HOOFD].rotation.set(kn+pr*(.05*s(T1*6.3)+.03*s(T1*9.1))+(mt!==undefined?.13*Math.abs(s(mt*Math.PI)):0),r.kijk*.8+pr*.05*s(T1*2.3),.035*s(T1*.6)+pr*.05*s(T1*3.1));if(!ligt)B[BORST].rotation.y+=r.kijk*.2;

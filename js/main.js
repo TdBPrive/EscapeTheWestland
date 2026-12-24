@@ -5,9 +5,9 @@ import {build,dagfase} from './world.js';
 import * as snd from './audio.js';
 import {leef,wandel} from './mens.js';
 import {titel,deel} from './uitslag.js';
-import {story,goal,target,fresh,voortgang,LIMIET} from './story.js';
+import {story,goal,target,fresh,voortgang,losnu,LIMIET} from './story.js';
 
-const $=i=>document.getElementById(i),KEY='westland-escape',VERSIE='4.0',wait=s=>new Promise(r=>setTimeout(r,s*1000*(G.fast?0:1)));
+const $=i=>document.getElementById(i),KEY='westland-escape',VERSIE='5.0',wait=s=>new Promise(r=>setTimeout(r,s*1000*(G.fast?0:1)));
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.outputColorSpace=T.SRGBColorSpace;
 const oil=new Oil(R),cam=new T.PerspectiveCamera(70,1,.1,900);cam.rotation.order='YXZ';
 let S=fresh(),area=null,areas={},yaw=0,pit=0,busy=0,near=null,clock=0,cine=null,qual=.7,vis=0;try{qual=+localStorage.getItem(KEY+'-scherp')||.7}catch{}
@@ -22,12 +22,12 @@ addEventListener('resize',size);
 function get(id){return areas[id]||(areas[id]=build[id](S))}
 function enter(id,at){
  const old=area?.id;area=get(id);const s=at||area.spawn;pos.x=s[0];pos.z=s[1];yaw=s[2]||0;pit=innerHeight>innerWidth?.1:.04;
- if(id=='plein'&&!at){const p={toren:[-5.2,-13.3,Math.PI],keet:[-15,24.6],kas:[-15,24.6],veiling:[-8.5,24.6],ranch:[-2,24.6],hotel:[3.7,24.4],droog:[5.5,-15.6,Math.PI],super:[28.4,-.5,Math.PI/2],teejater:[28.4,14.3,Math.PI/2]}[old];if(p){pos.x=p[0];pos.z=p[1];yaw=p[2]||0}}
+ if(id=='plein'&&!at){const p={toren:[-5.2,-13.3,Math.PI],kerk:[-5.2,-13.3,Math.PI],jarig:[-17.2,14.5,-Math.PI/2],corso:[26.7,1.3,-Math.PI/2],keet:[-15,24.6],kas:[-15,24.6],veiling:[-8.5,24.6],ranch:[-2,24.6],hotel:[3.7,24.4],droog:[5.5,-15.6,Math.PI],super:[28.4,-.5,Math.PI/2],teejater:[28.4,14.3,Math.PI/2]}[old];if(p){pos.x=p[0];pos.z=p[1];yaw=p[2]||0}}
  if(id=='kas'&&old=='keet'&&!at){pos.x=8.9;pos.z=9;yaw=Math.PI/2}
  const f=area.fog;area.g.fog=new T.Fog(f[0],f[1],f[2]);area.g.background=new T.Color(f[0]);oil.u.mad.value=area.mad?.45:0;$('heat').style.opacity=area.heat?1:0;
  fase0=-1;dag();R.shadowMap.needsUpdate=true;S.area=id;tune();refresh();
 }
-function tune(){if(!gestart)return;snd.music({glas:'alien'}[area.id]||(S.econ==1||S.econ==2?'kamer':area.id),Math.min(1,voortgang(S)/.8))}
+function tune(){if(!gestart)return;snd.plek(area.id);snd.music({glas:'alien',ver:'kamer',kerk:'toren',jarig:'super',corso:'keet'}[area.id]||(S.econ==1||S.econ==2?'kamer':area.id),Math.min(1,voortgang(S)/.8))}
 // het licht loopt mee met de klok; plassen krijgen af en toe een nieuw spiegelbeeld
 let fase0=-1,kub=null;function dag(){if(!area)return;const eind=LIMIET+S.rek*300+S.extra,k=Math.min(1,S.tijd/Math.max(600,eind)),l=dagfase(area,cine?Math.max(k,.6):k);oil.u.nacht.value=area.dag?l:.75;oil.u.gloed.value=area.dag?.3+l*.75:.6;
  if(area.plassen&&Math.abs(k-fase0)>.05){fase0=k;kub||=new T.CubeCamera(.4,400,new T.WebGLCubeRenderTarget(192,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}));for(const p of area.plassen)p.visible=false;kub.position.set(8,.9,6);R.shadowMap.needsUpdate=true;kub.update(R,area.g);for(const p of area.plassen)p.visible=true;area.plasmat.envMap=kub.renderTarget.texture;area.plasmat.needsUpdate=true}}
@@ -39,7 +39,7 @@ let gestart=0;function save(){if(!gestart)return;try{localStorage.setItem(KEY,JS
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>document.hidden&&save());setInterval(save,4000);
 function refresh(){
  $('goal').textContent=goal(S);$('stamps').innerHTML=[['werk','W'],['familie','V'],['feest','F']].map(([k,l])=>`<i class="${S[k]?'on':''}">${l}</i>`).join('');$('stamps').hidden=!S.form;
- const b=[];if(S.form)b.push('Uitreisformulier');if(S.trossen&&!S.werk)b.push(`Trossen: ${S.trossen} van 6`);if(S.brief&&!S.werk)b.push('Veilingbrief');if(S.subsidie==1)b.push('Subsidieformulier');if(S.water==1)b.push('Glas water');if(S.sap==1)b.push(`Sinaasappels: ${S.sin.length} van 4`);if(S.kaart&&!S.shirt)b.push('Volle spaarkaart');if(S.shirt)b.push('Net bloesje');if(S.bandje&&!S.feest)b.push('Teejater-bandje');if(S.sleutel)b.push('Sleutel van De Raket');if(S.flessen)b.push(`Leeg goed: ${S.flessen}`);if(S.vet)b.push('40 liter frituurvet');
+ const b=[];if(S.form)b.push('Uitreisformulier');if(S.trossen&&!S.werk)b.push(`Trossen: ${S.trossen} van 6`);if(S.brief&&!S.werk)b.push('Veilingbrief');if(S.subsidie==1)b.push('Subsidieformulier');if(S.water==1)b.push('Glas water');if(S.sap==1)b.push(`Sinaasappels: ${S.sin.length} van 4`);if(S.kaart&&!S.shirt)b.push('Volle spaarkaart');if(S.shirt)b.push('Net bloesje');if(S.bandje&&!S.feest)b.push('Teejater-bandje');if(S.sleutel)b.push('Sleutel van De Raket');if(S.flessen)b.push(`Leeg goed: ${S.flessen}`);if(S.vet)b.push('40 liter frituurvet');if(S.bakje)b.push('Bakje gehaktballen');if(S.corso)b.push('Luchtruim (geleend)');{const n=Object.keys(losnu(S)).length;if(S.loop||n)b.push(`Losgelaten: ${n} van 3`)}
  $('bag').replaceChildren(...b.map(t=>Object.assign(document.createElement('span'),{textContent:t})));
  for(const a of Object.values(areas))story.dress?.(a,S);
  if(area)tune();save();
@@ -67,7 +67,7 @@ async function act(i){if(!i||busy)return;snd.sfx('tik');const dicht=story.blok(S
  if(!i.go){const dx=i.x-pos.x,dz=i.z-pos.z,y0=yaw,p0=pit;let ty=Math.atan2(-dx,-dz);while(ty-y0>Math.PI)ty-=6.2832;while(ty-y0<-Math.PI)ty+=6.2832;const tp=Math.atan2((i.y||1.5)-1.68,Math.hypot(dx,dz)+.3)-(innerHeight>innerWidth?.13:.1);
   for(let k=1;k<=12&&!G.fast;k++){const e=k/12;yaw=y0+(ty-y0)*e;pit=p0+(tp-p0)*e;await wait(.016)}}
  let nb=2.4;area.prater=null;for(const m of area.mensen||[]){if(!m.visible)continue;m.getWorldPosition(v);const d=Math.hypot(v.x-i.x,v.z-i.z);if(d<nb){nb=d;area.prater=m}}const ar=area;
- try{await story.vooraf(G,area.id,i.id);await f(G,i)}finally{ar.prater=null;busy--;refresh()}}
+ try{await story.vooraf(G,area.id,i.id);await f(G,i);if(area==ar&&!i.go&&!i.raap)await story.klets(G,ar.id,i.id)}finally{ar.prater=null;busy--;refresh()}}
 $('act').onclick=()=>act(near);
 
 /* besturing */
@@ -118,27 +118,29 @@ const HINT=5;$('hint').onclick=async()=>{if(busy||G.pauze||hintT>clock)return;co
  if(!vrij&&LIMIET+S.rek*300+S.extra-S.tijd<=60){await say('Je geweten','Een hint kost een minuut. Die heb je niet meer. Rennen, lapslans!');return}
  snd.sfx('tik');S.hints++;if(!vrij){S.extra-=60;G.flits(-60)}hintT=clock+HINT;const e=$('hintkaart');e.querySelector('p').textContent=story.hint(S,area.id);e.hidden=true;void e.offsetWidth;e.hidden=false;klok()};
 G.flits=n=>{if($('klok').hidden)return;const e=document.createElement('b');e.className='flits';e.textContent=(n>0?'+':'−')+Math.abs(n)+' s';document.body.append(e);setTimeout(()=>e.remove(),1500)};
-$('mute').onclick=()=>$('mute').classList.toggle('off',snd.mute());
+// ♪ zet alleen de teringherrie uit; al het geluid uit kan in het pauzescherm
+const knoppen=()=>{const s=snd.staat();$('mute').classList.toggle('off',!s.herrie||!s.geluid);$('mute').setAttribute('aria-pressed',s.herrie);$('pzherrie').textContent=`Teringherrie: ${s.herrie?'aan':'uit'}`;$('pzgeluid').textContent=`Al het geluid: ${s.geluid?'aan':'uit'}`};
+const herrie=()=>{if(!snd.staat().geluid)snd.mute();else snd.herrie();knoppen()};$('mute').onclick=herrie;$('pzherrie').onclick=()=>{snd.herrie();knoppen()};$('pzgeluid').onclick=()=>{snd.mute();knoppen()};knoppen();
 /* pauze: klok, wereld, geluid en minigames staan stil */
-const PZ=['Je bent niet gestopt. Je staat stil. Dat is hier al verdacht.','Bakkie doen? Vijf minuten. Teun telt mee.','Even op de pijp. De tomaten groeien wel door.','Pauze is voor mensen uit Den Haag.','Eén Zwinkels rekent deze rust door.'];
+const PZ=['Je bent niet gestopt. Je staat stil. Dat is hier al verdacht.','Bakkie doen? Vijf minuten. Teun telt mee.','Even op de pijp. De tomaten groeien wel door.','Pauze is voor mensen uit Den Haag.','Eén Zwinkels rekent deze rust door.','Smoko! Koffie en een peuk. Of alleen de koffie, dat is ook een peuk.','Een tuindersbakkie is lauw. Zo ben je sneller terug.'];
 function pauze(aan){if(aan==!!G.pauze||!gestart&&aan||$('hud').hidden&&aan)return;G.pauze=aan;snd.pauze(aan);$('pauze').hidden=!aan;if(aan){for(const k in keys)keys[k]=0;st=lk=null;$('stick').classList.remove('on');$('pztekst').textContent=PZ[Math.random()*PZ.length|0];save()}else{last=performance.now();$('mini').hidden||$('mini').verder?.()}}
 $('pz').onclick=()=>pauze(true);$('pzdoor').onclick=()=>pauze(false);$('pzstop').onclick=()=>{save();location.reload()};
 addEventListener('keydown',e=>{if((e.code=='Escape'||e.code=='KeyP')&&!e.repeat)pauze(!G.pauze)});document.addEventListener('visibilitychange',()=>document.hidden&&pauze(true));
 
 /* de klok: loopt in het echt door, ook als iemand staat te kletsen */
-let kt='';function klok(){const r=LIMIET+S.rek*300+S.extra-S.tijd,vrij=area.id=='kamer'||area.id=='glas'||!S.bus,e=$('klok');e.hidden=vrij;if(vrij)return;const x=Math.max(0,Math.ceil(r)),t=(x/60|0)+':'+String(x%60).padStart(2,'0');if(t!=kt){kt=t;e.textContent=t;e.classList.toggle('krap',r<180)}
+let kt='';function klok(){const r=LIMIET+S.rek*300+S.extra-S.tijd,vrij=area.id=='kamer'||area.id=='glas'||area.id=='ver'||!S.bus,e=$('klok');e.hidden=vrij;if(vrij)return;const x=Math.max(0,Math.ceil(r)),t=(x/60|0)+':'+String(x%60).padStart(2,'0');if(t!=kt){kt=t;e.textContent=t;e.classList.toggle('krap',r<180)}
  if(r<=0&&!busy){S.tijd=LIMIET+S.rek*300+S.extra-.01;busy++;story.teLaat(G).finally(()=>{busy--;refresh()})}}
 /* lus */
 let kras=0;
 // iedereen ademt, kijkt en praat
 function leven(dt){const bg=$('talk').hidden?'':$('who').textContent,pr=area.prater;for(const m of area.mensen||[]){if(!m.visible)continue;m.getWorldPosition(v);const dx=pos.x-v.x,dz=pos.z-v.z,d=Math.hypot(dx,dz);if(d>42)continue;const r=m.r,o={};if(r.maat!==undefined)o.maat=r.maat;if(r.pad&&!cine)wandel(m,r.pad,dt,pos.x,pos.z);
   const spreekt=m==pr&&busy,ligt=Math.abs(m.rotation.x)>1;if(spreekt&&bg&&bg!='Jij'&&bg!='Je geweten')o.praat=1;if(d<6.5&&!ligt&&r.maat===undefined&&!(r.loopt>.5)){let a=Math.atan2(dx,dz)-m.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)<1.35){o.kijk=Math.max(-1,Math.min(1,a));o.knik=d<3?-.03:0}}
-  if(!ligt&&!r.pad&&m.parent==area.g&&r.pose!='til'&&r.maat===undefined){let a=(spreekt?Math.atan2(dx,dz):r.ry)-m.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));m.rotation.y+=a*Math.min(1,dt*(spreekt?5:1.2))}leef(m,clock,dt,o)}}
+  if(!ligt&&!r.pad&&m.parent==area.g&&r.pose!='til'&&!r.zit&&r.maat===undefined){let a=(spreekt?Math.atan2(dx,dz):r.ry)-m.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));m.rotation.y+=a*Math.min(1,dt*(spreekt?5:1.2))}leef(m,clock,dt,o)}}
 let dagt=0,last=0,acc=0,fr=0;
 function frame(dt){
  clock+=dt;if(gestart&&!cine){const hk=hintT>clock;if(!hk)$('hintkaart').hidden=true;const stil=hk||busy>0&&($('mini').hidden||!bezig);if(!stil)S.tijd+=dt;$('klok').classList.toggle('stil',stil);klok()}if(!busy)move(dt);
  for(const f of area.upd)f(clock);leven(dt);
- if(cine)cine(dt,clock);else{cam.position.set(pos.x,1.68+Math.sin(walk*3.7)*.028,pos.z);cam.rotation.set(pit,yaw,0)}
+ if(cine)cine(dt,clock);else{cam.position.set(pos.x,1.68-(area.buk||0)+Math.sin(walk*3.7)*.028,pos.z);cam.rotation.set(pit,yaw,0)}
  if((dagt-=dt)<0){dagt=.4;dag()}cam.updateMatrixWorld();oil.u.time.value=clock;oil.u.mad.value=S.sap==1?1.1:area.mad?.45:0;hud();
 }
 function loop(t){if(!G.stop)requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);
@@ -148,14 +150,15 @@ G.info=()=>{R.info.autoReset=false;R.info.reset();oil.render(area.g,cam);const r
 
 /* start en einde */
 async function begin(ns,plek){snd.start();$('deel').hidden=true;gestart=1;hintT=0;$('hintkaart').hidden=true;S=ns;for(const k in areas)delete areas[k];const id=build[S.area]?S.area:'plein';area=null;enter(id,plek&&free(get(id),plek[0],plek[1])?plek:null);$('ik').setAttribute('hidden','');$('title').classList.add('go');$('hud').hidden=false;busy++;await wait(1.7);$('title').hidden=true;busy--;story.begin(G)}
-G.end=async laat=>{busy++;await fade(1);const mm=Math.floor(S.tijd/60),ss=String(Math.floor(S.tijd%60)).padStart(2,'0');$('hud').hidden=true;snd.music('eind');
- const n=S.loop+1,uit={S:{...S},laat};S=fresh(n);pos.x=-1;pos.z=18;yaw=0;save();gestart=0;$('title').hidden=false;$('title').classList.remove('go');$('cont').hidden=true;$('ik').removeAttribute('hidden');
- const T=titel(uit);$('plaque').querySelector('h1').textContent=T[1];$('sub').textContent=`${T[2]} ${laat?'Op tijd op zijn werk':'Ontsnapt'} na ${mm}:${ss}. Aantal pogingen: ${n}. Aantal keer weg: 0.`;
+G.end=async laat=>{busy++;await fade(1);const mm=Math.floor(S.tijd/60),ss=String(Math.floor(S.tijd%60)).padStart(2,'0');$('hud').hidden=true;snd.music('eind');snd.plek('');
+ const n=S.loop+1,vrij=laat>1,los=losnu(S),l=Object.keys(los).length,mee=vrij?{weg:S.weg+1}:{los,weg:S.weg},uit={S:{...S},laat,los:l,weg:S.weg+(vrij?1:0)};S=fresh(n,mee);pos.x=-1;pos.z=18;yaw=0;save();gestart=0;$('title').hidden=false;$('title').classList.remove('go');$('cont').hidden=true;$('ik').toggleAttribute('hidden',laat==2);
+ const T=titel(uit);$('plaque').querySelector('h1').textContent=T[1];$('sub').textContent=`${T[2]} ${laat==1?'Op tijd op zijn werk':vrij?'Echt weg':'Ontsnapt'} na ${mm}:${ss}. Aantal pogingen: ${n}. ${vrij?'':`Losgelaten: ${l} van 3. `}Aantal keer echt weg: ${uit.weg}.`;
  $('deel').hidden=false;$('deel').onclick=()=>deel(uit,$('pic'),u=>{$('plaatje').querySelector('img').src=u;$('plaatje').hidden=false});G.uit=uit;
- $('start').textContent='Nog een keer ontsnappen';$('start').onclick=()=>begin(fresh(n));$('how').textContent=n==1?'Het helpt niet. Maar het wordt wel anders: andere opa, andere codes, andere geheimen.':'Het helpt nog steeds niet.';await wait(.4);await fade(0);busy--};
+ $('start').textContent='Nog een keer ontsnappen';$('start').onclick=()=>begin(fresh(n,mee));if(vrij)$('start').textContent=laat==2?'Toch even terug':'Weer naar huis';
+ $('how').textContent=vrij?(laat==2?'Er ontbreekt iemand op het schilderij. Je mag altijd terug. Dat is precies het probleem.':'De enige die ooit wegging, en op tijd was voor het eten.'):l?`Echt weg kan. Je hebt ${l} van de 3 dingen losgelaten, en wat los is, blijft los.`:'Echt weg kan. Niet in één keer, wel in een paar. De Kweker strooit met tips, en de helft klopt.';await wait(.4);await fade(0);busy--};
 size();enter('plein');document.documentElement.style.setProperty('--doek',`url(${doekUrl()})`);
-let old=null,plek=null,ronde=0;$('plaatjedicht').onclick=()=>$('plaatje').hidden=true;try{const o=JSON.parse(localStorage.getItem(KEY));ronde=o?.S?.loop||0;if(o?.versie==VERSIE){old={...fresh(),...o.S};plek=o.plek}}catch{}
-$('start').onclick=()=>begin(fresh(ronde));
+let old=null,plek=null,ronde=0,mee={};$('plaatjedicht').onclick=()=>$('plaatje').hidden=true;try{const o=JSON.parse(localStorage.getItem(KEY));ronde=o?.S?.loop||0;mee={los:o?.S?.los,weg:o?.S?.weg};if(o?.versie==VERSIE){old={...fresh(),...o.S};plek=o.plek}}catch{}
+$('start').onclick=()=>begin(fresh(ronde,mee));
 if(old&&(old.tijd>3||old.bus)){$('cont').hidden=false;$('cont').onclick=()=>begin(old,plek)}
 document.fonts?.ready.then(async()=>{await Promise.allSettled([document.fonts.load('20px Fell'),document.fonts.load('20px Alegreya')]);delete areas.plein;enter('plein');G.ready=true;$('start').disabled=false;$('start').textContent=$('cont').hidden?'Stap het schilderij in':'Opnieuw beginnen'});
 if(!new URLSearchParams(location.search).has('stil'))requestAnimationFrame(loop);

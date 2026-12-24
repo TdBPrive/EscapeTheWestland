@@ -19,6 +19,7 @@ Er is geen bouwstap. Start een lokale server (`python3 -m http.server`) en open 
 | --- | --- |
 | `js/story.js` | alle teksten, puzzels, volgorde en minigames |
 | `js/world.js` | alle plekken |
+| `js/praat.js` | gezwets: extra gesprekken die nergens toe leiden |
 | `js/uitslag.js` | titels aan het eind en het plaatje om te delen |
 | `js/mens.js` | mensen en aliens: uiterlijk, skelet en beweging |
 | `js/kit.js` | bouwdoos: huizen, bomen, mensen, spullen |
@@ -30,3 +31,11 @@ Er is geen bouwstap. Start een lokale server (`python3 -m http.server`) en open 
 
 Personages zijn verzonnen. Het spel is satire en is niet verbonden aan de genoemde plekken.
 [three.js](https://threejs.org) (MIT) staat in `vendor/`. Lettertypen: IM Fell DW Pica en Alegreya (SIL OFL).
+
+## Herrie
+
+`♪` zet alleen de muziek uit. Stemmen en omgeving blijven dan over. In het pauzescherm kan ook al het geluid uit.
+
+## Echt weg
+
+Er is een echte uitgang. Die haal je niet in één ronde. De Kweker geeft tips, en de helft daarvan is onzin.
