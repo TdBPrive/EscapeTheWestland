@@ -120,3 +120,5 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #pauze .pzk{background:#0000;color:var(--ink);box-shadow:inset 0 0 0 2px #6b5a3a;font-size:18px;min-height:46px}
 @media(max-height:480px){#pauze div{padding:12px 20px;gap:8px;grid-template-columns:1fr 1fr;width:min(560px,96vw)}#pauze h2,#pauze p{grid-column:1/3}#pauze button{min-height:44px}}
 #mini p{max-width:min(380px,calc(100vw - 64px))}
+.vk.drie button{grid-column:auto!important;min-height:76px!important;font-size:20px}.vk.drie button:nth-child(1){background:#33566b}.vk.drie button:nth-child(3){background:#4e7a3a}@media(max-height:480px){.vk.drie{grid-template-columns:repeat(3,1fr)}.vk.drie button{min-height:52px!important}}
+.vaar b.goed{background:#3c6b35}.lid{transition:height .35s}.tijd{width:100%;height:9px;background:#0009}.tijd[hidden]{display:none}.tijd i{display:block;height:100%;background:var(--gold)}
