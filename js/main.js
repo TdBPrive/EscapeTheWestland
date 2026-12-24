@@ -3,18 +3,19 @@ import * as T from '../vendor/three.min.js';
 import {Oil,doekUrl} from './paint.js';
 import {build,dagfase} from './world.js';
 import * as snd from './audio.js';
+import {leef,wandel} from './mens.js';
 import {story,goal,target,fresh,voortgang,LIMIET} from './story.js';
 
 const $=i=>document.getElementById(i),KEY='westland-escape',VERSIE='3.3',wait=s=>new Promise(r=>setTimeout(r,s*1000*(G.fast?0:1)));
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.outputColorSpace=T.SRGBColorSpace;
 const oil=new Oil(R),cam=new T.PerspectiveCamera(70,1,.1,900);cam.rotation.order='YXZ';
-let S=fresh(),area=null,areas={},yaw=0,pit=0,busy=0,near=null,clock=0,cine=null,qual=1,vis=0;
+let S=fresh(),area=null,areas={},yaw=0,pit=0,busy=0,near=null,clock=0,cine=null,qual=.7,vis=0;try{qual=+localStorage.getItem(KEY+'-scherp')||.7}catch{}
 export const G={get S(){return S},get area(){return area},cam,snd,say,ask,go,mini,refresh,wait,toast,fade,setCine:f=>{cine=f;$('hud').classList.toggle('weg',!!f)},fast:false,use:id=>act(area.it.find(i=>i.id==id)),areas,build};
 window.G=G;
 const pos={x:0,z:0};
 
-function size(){const w=innerWidth,h=innerHeight,px=Math.min(760000*qual,w*h*Math.min(devicePixelRatio,2)**2),k=Math.sqrt(px/(w*h));
- R.setPixelRatio(1);R.setSize(w*k|0,h*k|0,false);oil.size(w*k|0,h*k|0);cam.aspect=w/h;cam.fov=Math.min(80,Math.max(58,2*Math.atan(Math.tan(.49)/cam.aspect)*57.3));cam.updateProjectionMatrix()}
+function size(){const w=innerWidth,h=innerHeight,px=Math.min(2000000*qual,w*h*Math.min(devicePixelRatio,3)**2),k=Math.sqrt(px/(w*h));
+ R.setPixelRatio(1);R.setSize(w*k|0,h*k|0,false);oil.size(w*k|0,h*k|0);oil.u.fijn.value=Math.min(1.5,Math.max(.85,k/1.35));cam.aspect=w/h;cam.fov=Math.min(80,Math.max(58,2*Math.atan(Math.tan(.49)/cam.aspect)*57.3));cam.updateProjectionMatrix()}
 addEventListener('resize',size);
 
 function get(id){return areas[id]||(areas[id]=build[id](S))}
@@ -62,7 +63,8 @@ async function mini(html,setup){busy++;const m=$('mini');m.innerHTML=html;m.hidd
 async function act(i){if(!i||busy)return;snd.sfx('tik');const dicht=story.blok(S,area.id,i.id);if(dicht){await say(...dicht);return}const f=i.raap?story.raap:story.act[area.id]?.[i.id];if(!f)return;busy++;
  if(!i.go){const dx=i.x-pos.x,dz=i.z-pos.z,y0=yaw,p0=pit;let ty=Math.atan2(-dx,-dz);while(ty-y0>Math.PI)ty-=6.2832;while(ty-y0<-Math.PI)ty+=6.2832;const tp=Math.atan2((i.y||1.5)-1.68,Math.hypot(dx,dz)+.3)-(innerHeight>innerWidth?.13:.1);
   for(let k=1;k<=12&&!G.fast;k++){const e=k/12;yaw=y0+(ty-y0)*e;pit=p0+(tp-p0)*e;await wait(.016)}}
- try{await f(G,i)}finally{busy--;refresh()}}
+ let nb=2.4;area.prater=null;for(const m of area.mensen||[]){if(!m.visible)continue;m.getWorldPosition(v);const d=Math.hypot(v.x-i.x,v.z-i.z);if(d<nb){nb=d;area.prater=m}}const ar=area;
+ try{await f(G,i)}finally{ar.prater=null;busy--;refresh()}}
 $('act').onclick=()=>act(near);
 
 /* besturing */
@@ -123,17 +125,22 @@ addEventListener('keydown',e=>{if((e.code=='Escape'||e.code=='KeyP')&&!e.repeat)
 let kt='';function klok(){const r=LIMIET+S.rek*300+S.extra-S.tijd,vrij=area.id=='kamer'||area.id=='glas'||!S.bus,e=$('klok');e.hidden=vrij;if(vrij)return;const x=Math.max(0,Math.ceil(r)),t=(x/60|0)+':'+String(x%60).padStart(2,'0');if(t!=kt){kt=t;e.textContent=t;e.classList.toggle('krap',r<180)}
  if(r<=0&&!busy){S.tijd=LIMIET+S.rek*300+S.extra-.01;busy++;story.teLaat(G).finally(()=>{busy--;refresh()})}}
 /* lus */
+let kras=0;
+// iedereen ademt, kijkt en praat
+function leven(dt){const bg=$('talk').hidden?'':$('who').textContent,pr=area.prater;for(const m of area.mensen||[]){if(!m.visible)continue;m.getWorldPosition(v);const dx=pos.x-v.x,dz=pos.z-v.z,d=Math.hypot(dx,dz);if(d>42)continue;const r=m.r,o={};if(r.maat!==undefined)o.maat=r.maat;if(r.pad&&!cine)wandel(m,r.pad,dt,pos.x,pos.z);
+  const spreekt=m==pr&&busy,ligt=Math.abs(m.rotation.x)>1;if(spreekt&&bg&&bg!='Jij'&&bg!='Je geweten')o.praat=1;if(d<6.5&&!ligt&&r.maat===undefined&&!(r.loopt>.5)){let a=Math.atan2(dx,dz)-m.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)<1.35){o.kijk=Math.max(-1,Math.min(1,a));o.knik=d<3?-.03:0}}
+  if(!ligt&&!r.pad&&m.parent==area.g&&r.pose!='til'&&r.maat===undefined){let a=(spreekt?Math.atan2(dx,dz):r.ry)-m.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));m.rotation.y+=a*Math.min(1,dt*(spreekt?5:1.2))}leef(m,clock,dt,o)}}
 let dagt=0,last=0,acc=0,fr=0;
 function frame(dt){
  clock+=dt;if(gestart&&!cine){S.tijd+=dt;klok()}if(!busy)move(dt);
- for(const f of area.upd)f(clock);
+ for(const f of area.upd)f(clock);leven(dt);
  if(cine)cine(dt,clock);else{cam.position.set(pos.x,1.68+Math.sin(walk*3.7)*.028,pos.z);cam.rotation.set(pit,yaw,0)}
  if((dagt-=dt)<0){dagt=.4;dag()}cam.updateMatrixWorld();oil.u.time.value=clock;oil.u.mad.value=S.sap==1?1.1:area.mad?.45:0;hud();
 }
 function loop(t){if(!G.stop)requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);
- if(!document.hidden&&t-last<500){acc+=t-last;fr++;if(fr>=70){const f=fr*1000/acc;if(f<34&&qual>.35){qual*=.78;size()}acc=fr=0}}last=t;if(G.pauze)return;
+ if(!document.hidden&&t-last<500){acc+=t-last;fr++;if(fr>=70){const f=fr*1000/acc;const q0=qual;if(f<33&&qual>.2){qual*=.78;kras=1}else if(f>54&&qual<1&&!kras&&!busy)qual=Math.min(1,qual*1.2);if(qual!=q0){size();try{localStorage.setItem(KEY+'-scherp',qual)}catch{}}acc=fr=0}}last=t;if(G.pauze)return;
  frame(dt);oil.render(area.g,cam)}
-G.info=()=>{R.info.autoReset=false;R.info.reset();oil.render(area.g,cam);const r=R.info.render;R.info.autoReset=true;return r.calls+' calls '+(r.triangles/1000|0)+'k'};G.frame=(dt=.016)=>{if(G.pauze)return;frame(dt);oil.render(area.g,cam)};G.pos=pos;G.dag=()=>{fase0=-1;dag()};G.look=(y,p=0)=>{yaw=y;pit=p};G.busy=()=>busy;
+G.info=()=>{R.info.autoReset=false;R.info.reset();oil.render(area.g,cam);const r=R.info.render;R.info.autoReset=true;return r.calls+' calls '+(r.triangles/1000|0)+'k'};G.frame=(dt=.016)=>{if(G.pauze)return;frame(dt);oil.render(area.g,cam)};G.stap=dt=>frame(dt);G.pos=pos;G.dag=()=>{fase0=-1;dag()};G.look=(y,p=0)=>{yaw=y;pit=p};G.busy=()=>busy;
 
 /* start en einde */
 async function begin(ns,plek){snd.start();gestart=1;S=ns;for(const k in areas)delete areas[k];const id=build[S.area]?S.area:'plein';area=null;enter(id,plek&&free(get(id),plek[0],plek[1])?plek:null);$('ik').setAttribute('hidden','');$('title').classList.add('go');$('hud').hidden=false;busy++;await wait(1.7);$('title').hidden=true;busy--;story.begin(G)}
