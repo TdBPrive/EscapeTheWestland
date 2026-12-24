@@ -1,7 +1,7 @@
 // Motor: camera, besturing, dialoog en overgangen.
 import * as T from '../vendor/three.min.js';
-import {Oil} from './paint.js';
-import {build} from './world.js';
+import {Oil,doekUrl} from './paint.js';
+import {build,dagfase} from './world.js';
 import * as snd from './audio.js';
 import {story,goal,target,fresh,voortgang,LIMIET} from './story.js';
 
@@ -23,9 +23,12 @@ function enter(id,at){
  if(id=='plein'&&!at){const p={toren:[-5.2,-13.3,Math.PI],keet:[-15,24.6],kas:[-15,24.6],veiling:[-8.5,24.6],ranch:[-2,24.6],hotel:[3.7,24.4],droog:[5.5,-15.6,Math.PI],super:[28.4,-.5,Math.PI/2],teejater:[28.4,14.3,Math.PI/2]}[old];if(p){pos.x=p[0];pos.z=p[1];yaw=p[2]||0}}
  if(id=='kas'&&old=='keet'&&!at){pos.x=8.9;pos.z=9;yaw=Math.PI/2}
  const f=area.fog;area.g.fog=new T.Fog(f[0],f[1],f[2]);area.g.background=new T.Color(f[0]);oil.u.mad.value=area.mad?.45:0;$('heat').style.opacity=area.heat?1:0;
- R.shadowMap.needsUpdate=true;S.area=id;tune();refresh();
+ fase0=-1;dag();R.shadowMap.needsUpdate=true;S.area=id;tune();refresh();
 }
 function tune(){if(!gestart)return;snd.music({glas:'alien'}[area.id]||(S.econ==1||S.econ==2?'kamer':area.id),Math.min(1,voortgang(S)/.8))}
+// het licht loopt mee met de klok; plassen krijgen af en toe een nieuw spiegelbeeld
+let fase0=-1,kub=null;function dag(){if(!area)return;const eind=LIMIET+S.rek*300+S.extra,k=Math.min(1,S.tijd/Math.max(600,eind)),l=dagfase(area,cine?Math.max(k,.6):k);oil.u.nacht.value=area.dag?l:.75;oil.u.gloed.value=area.dag?.3+l*.75:.6;
+ if(area.plassen&&Math.abs(k-fase0)>.05){fase0=k;kub||=new T.CubeCamera(.4,400,new T.WebGLCubeRenderTarget(192,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}));for(const p of area.plassen)p.visible=false;kub.position.set(8,.9,6);R.shadowMap.needsUpdate=true;kub.update(R,area.g);for(const p of area.plassen)p.visible=true;area.plasmat.envMap=kub.renderTarget.texture;area.plasmat.needsUpdate=true}}
 async function fade(on){$('fade').classList.toggle('on',on);await wait(.62)}
 async function go(id,at){busy++;await fade(1);enter(id,at);await wait(.1);await fade(0);busy--;story.enter?.[id]?.(G)}
 
@@ -120,17 +123,17 @@ addEventListener('keydown',e=>{if((e.code=='Escape'||e.code=='KeyP')&&!e.repeat)
 let kt='';function klok(){const r=LIMIET+S.rek*300+S.extra-S.tijd,vrij=area.id=='kamer'||area.id=='glas'||!S.bus,e=$('klok');e.hidden=vrij;if(vrij)return;const x=Math.max(0,Math.ceil(r)),t=(x/60|0)+':'+String(x%60).padStart(2,'0');if(t!=kt){kt=t;e.textContent=t;e.classList.toggle('krap',r<180)}
  if(r<=0&&!busy){S.tijd=LIMIET+S.rek*300+S.extra-.01;busy++;story.teLaat(G).finally(()=>{busy--;refresh()})}}
 /* lus */
-let last=0,acc=0,fr=0;
+let dagt=0,last=0,acc=0,fr=0;
 function frame(dt){
  clock+=dt;if(gestart&&!cine){S.tijd+=dt;klok()}if(!busy)move(dt);
  for(const f of area.upd)f(clock);
  if(cine)cine(dt,clock);else{cam.position.set(pos.x,1.68+Math.sin(walk*3.7)*.028,pos.z);cam.rotation.set(pit,yaw,0)}
- cam.updateMatrixWorld();oil.u.time.value=clock;oil.u.mad.value=S.sap==1?1.1:area.mad?.45:0;hud();
+ if((dagt-=dt)<0){dagt=.4;dag()}cam.updateMatrixWorld();oil.u.time.value=clock;oil.u.mad.value=S.sap==1?1.1:area.mad?.45:0;hud();
 }
 function loop(t){if(!G.stop)requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);
  if(!document.hidden&&t-last<500){acc+=t-last;fr++;if(fr>=70){const f=fr*1000/acc;if(f<34&&qual>.35){qual*=.78;size()}acc=fr=0}}last=t;if(G.pauze)return;
  frame(dt);oil.render(area.g,cam)}
-G.info=()=>{R.info.autoReset=false;R.info.reset();oil.render(area.g,cam);const r=R.info.render;R.info.autoReset=true;return r.calls+' calls '+(r.triangles/1000|0)+'k'};G.frame=(dt=.016)=>{if(G.pauze)return;frame(dt);oil.render(area.g,cam)};G.pos=pos;G.look=(y,p=0)=>{yaw=y;pit=p};G.busy=()=>busy;
+G.info=()=>{R.info.autoReset=false;R.info.reset();oil.render(area.g,cam);const r=R.info.render;R.info.autoReset=true;return r.calls+' calls '+(r.triangles/1000|0)+'k'};G.frame=(dt=.016)=>{if(G.pauze)return;frame(dt);oil.render(area.g,cam)};G.pos=pos;G.dag=()=>{fase0=-1;dag()};G.look=(y,p=0)=>{yaw=y;pit=p};G.busy=()=>busy;
 
 /* start en einde */
 async function begin(ns,plek){snd.start();gestart=1;S=ns;for(const k in areas)delete areas[k];const id=build[S.area]?S.area:'plein';area=null;enter(id,plek&&free(get(id),plek[0],plek[1])?plek:null);$('ik').setAttribute('hidden','');$('title').classList.add('go');$('hud').hidden=false;busy++;await wait(1.7);$('title').hidden=true;busy--;story.begin(G)}
@@ -138,7 +141,7 @@ G.end=async laat=>{busy++;await fade(1);const mm=Math.floor(S.tijd/60),ss=String
  const n=S.loop+1;S=fresh(n);pos.x=-1;pos.z=18;yaw=0;save();gestart=0;$('title').hidden=false;$('title').classList.remove('go');$('cont').hidden=true;$('ik').removeAttribute('hidden');
  $('plaque').querySelector('h1').textContent='Jonge Westlander op het plein';$('sub').textContent=`Olieverf op doek, 1904 tot heden. Vaste collectie, wordt niet uitgeleend. ${laat?'Op tijd op zijn werk':'Ontsnapt'} na ${mm}:${ss}. Aantal pogingen: ${n}. Aantal keer weg: 0.`;
  $('start').textContent='Nog een keer ontsnappen';$('start').onclick=()=>begin(fresh(n));$('how').textContent='Het helpt niet.';await wait(.4);await fade(0);busy--};
-size();enter('plein');
+size();enter('plein');document.documentElement.style.setProperty('--doek',`url(${doekUrl()})`);
 let old=null,plek=null;try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.versie==VERSIE){old={...fresh(),...o.S};plek=o.plek}}catch{}
 $('start').onclick=()=>begin(fresh(old?.loop||0));
 if(old&&(old.tijd>3||old.bus)){$('cont').hidden=false;$('cont').onclick=()=>begin(old,plek)}

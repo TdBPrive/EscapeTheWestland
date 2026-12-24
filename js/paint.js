@@ -81,6 +81,10 @@ export function bake(root,{ao=0}={}){
  for(const o of keep){const q=new T.Mesh(o.geometry,o.material);q.applyMatrix4(m4.multiplyMatrices(inv,o.matrixWorld));q.castShadow=q.receiveShadow=true;out.add(q)}
  return out;
 }
+// klinkers van dichtbij, over de grote grondschildering heen
+export function klinkers(m){const n=1024,c=canvas(n),x=c.getContext('2d');x.fillStyle='#6f6a5e';x.fillRect(0,0,n,n);const H=n/16,W=n/8;for(let r=0;r<16;r++)for(let k=0;k<9;k++){const v=rr(108,150),q=(k==8?0:k)*97+r*31,z=((Math.sin(q)*43758.5)%1+1)%1*46-23;x.fillStyle=`rgb(${v+z+6|0},${v+z|0},${v+z-5|0})`;const X=k*W-(r%2)*W/2,Y=r*H;x.beginPath();x.roundRect(X+4,Y+4,W-8,H-9,9);x.fill();x.fillStyle='rgba(255,248,226,.2)';x.fillRect(X+10,Y+7,W-22,7);x.fillStyle='rgba(30,26,22,.22)';x.fillRect(X+8,Y+H-16,W-18,8)}
+ for(let i=0;i<260;i++){x.fillStyle=rnd()<.5?'rgba(96,106,62,.4)':'rgba(60,54,46,.35)';x.beginPath();x.ellipse(rr(20,1004),(rnd()*16|0)*H+rr(-3,3)+1,rr(5,16),rr(2,5),0,0,7);x.fill()}painterize(c,{size:9,n:5200,jit:16,alpha:.4,ang:0});const t=tex(c,true);t.colorSpace=T.NoColorSpace;
+ m.onBeforeCompile=s=>{s.uniforms.dt={value:t};s.fragmentShader='uniform sampler2D dt;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec3 k=texture2D(dt,vMapUv*25.).rgb*2.05;float a=smoothstep(.36,.6,texture2D(dt,vMapUv*.83+.2).g+diffuseColor.r*.12);diffuseColor.rgb*=mix(vec3(1.),k,.55+.4*a);}')};return m}
 export function skyMat(top,low,cl,sun){
  const c=canvas(1024,512),x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,300);
  g.addColorStop(0,top);g.addColorStop(1,low);x.fillStyle=g;x.fillRect(0,0,1024,512);
@@ -141,16 +145,18 @@ export function plantMat(){
 // Olieverf: Kuwahara-filter + golvende streek + reliëf + linnen + warme toon
 export class Oil{
  constructor(r){
-  this.r=r;this.rt=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType});
+  this.r=r;this.rt=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
   const c=canvas(256),x=c.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,256,256);x.lineCap='round';
   for(let i=0;i<2600;i++){const v=rnd()*255|0,a=rr(-.9,.3),l=rr(4,13),px=rnd()*256,py=rnd()*256;x.strokeStyle=`rgba(${v},${rnd()*255|0},${v},.5)`;x.lineWidth=rr(1,3.4);
    for(const o of[0,256,-256])for(const p of[0,256,-256]){x.beginPath();x.moveTo(px+o,py+p);x.lineTo(px+o+Math.cos(a)*l,py+p+Math.sin(a)*l);x.stroke()}}
   const nt=new T.CanvasTexture(c);nt.wrapS=nt.wrapT=T.RepeatWrapping;
-  this.u={t:{value:this.rt.texture},n:{value:nt},px:{value:new T.Vector2()},mad:{value:0},time:{value:0}};
+  this.u={t:{value:this.rt.texture},n:{value:nt},px:{value:new T.Vector2()},mad:{value:0},time:{value:0},gloed:{value:.5},nacht:{value:0}};
   this.s=new T.Scene();this.c=new T.OrthographicCamera(-1,1,1,-1,0,1);
   const m=new T.ShaderMaterial({uniforms:this.u,depthTest:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:`precision highp float;varying vec2 v;uniform sampler2D t,n;uniform vec2 px;uniform float mad,time;
-  vec3 g(vec2 u){return sqrt(clamp(texture2D(t,u).rgb,0.,4.));}
+  fragmentShader:`precision highp float;varying vec2 v;uniform sampler2D t,n;uniform vec2 px;uniform float mad,time,gloed,nacht;
+  vec3 g(vec2 u){return sqrt(clamp(textureLod(t,u,0.).rgb,0.,4.));}
+  vec3 br(vec2 u,float l){vec3 c=min(textureLod(t,u,l).rgb,3.);return c*smoothstep(mix(.78,.4,nacht),mix(1.5,1.,nacht),max(c.r,max(c.g,c.b)));}
+  vec3 bl(vec2 u,float l){float r=exp2(l)*.55;vec2 a=px*r;return(br(u+a*vec2(1.,.4),l)+br(u+a*vec2(-.4,1.),l)+br(u+a*vec2(-1.,-.4),l)+br(u+a*vec2(.4,-1.),l))*.25;}
   float lu(vec2 u){return dot(g(u),vec3(.3,.59,.11));}
   void q(vec2 uv,vec2 d1,vec2 d2,inout vec3 best,inout float mv){vec3 m=vec3(0.),s=vec3(0.);
    for(int i=0;i<4;i++)for(int j=0;j<3;j++){vec3 c=g(uv+(float(i)*d1+float(j)*d2)*px);m+=c;s+=c*c;}
@@ -164,7 +170,8 @@ export class Oil{
    float a=texture2D(n,nu).r,b=texture2D(n,nu+vec2(.006,.006)).r;
    c*=1.+(a-b)*.3+(w.r-.5)*.1;
    vec2 f=v/px;c*=1.+.025*sin(f.x*2.1)*sin(f.y*2.1);
-   float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.86);c=mix(c*vec3(.96,1.,1.04),c*vec3(1.03,1.,.94),smoothstep(.2,.8,l));
+   vec2 bu=v+(w.rg-.5)*px*26.;vec3 bm=bl(bu,3.)*.4+bl(bu,4.5)*.38+bl(bu,6.)*.3;c+=bm*gloed*vec3(1.05,.86,.6)*(.75+w.g*.5);
+   float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.95);c=mix(c*vec3(.86,.98,1.16),c*vec3(1.04,1.,.93),smoothstep(.12,.72,l));c=mix(c,c*vec3(.93,.98,1.1),nacht*.32);
    vec2 e=v-.5;c*=1.-dot(e,e)*.55;
    gl_FragColor=vec4(pow(c,vec3(.86)),1.);}`});
   this.s.add(new T.Mesh(new T.PlaneGeometry(2,2),m));
@@ -172,3 +179,6 @@ export class Oil{
  size(w,h){this.rt.setSize(w,h);this.u.px.value.set(1/w,1/h)}
  render(s,c){this.r.setRenderTarget(this.rt);this.r.render(s,c);this.r.setRenderTarget(null);this.r.render(this.s,this.c)}
 }
+
+// geschilderde achtergrond voor de puzzels
+export function doekUrl(){const c=canvas(512),x=c.getContext('2d'),g=x.createRadialGradient(256,190,30,256,256,380);g.addColorStop(0,'#4a4a36');g.addColorStop(.55,'#2b3029');g.addColorStop(1,'#14140f');x.fillStyle=g;x.fillRect(0,0,512,512);painterize(c,{size:20,jit:16,ang:-.3,alpha:.5});return c.toDataURL('image/jpeg',.85)}

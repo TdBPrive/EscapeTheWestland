@@ -90,3 +90,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .twee{display:flex;gap:10px}#mini .twee .big{padding:20px 0;width:min(170px,42vw);font-size:22px;touch-action:none}#mini .groen{background:var(--green)}
 #kos{font:26px/1.1 Fell,serif;padding:8px 16px;background:var(--green);min-width:240px}#kos.hoort{background:#b5812c;color:var(--ink)}#kos.kijkt{background:#b52a17}
 @media(max-height:480px){.emmers{width:300px}.bandje{width:260px}#kos{font-size:20px;padding:4px 12px}.bar{height:18px}#mini .twee .big{padding:12px 0}#mini:has(#kos) p{display:none}#mini:has(#kos) .dial{width:110px}}
+#mini{background:#14120dd9;isolation:isolate}
+#mini::before{content:"";position:absolute;z-index:-1;inset:max(66px,calc(50% - 330px)) max(8px,calc(50% - 260px)) max(14px,calc(50% - 330px));background:var(--doek) center/cover;border:clamp(8px,2.4vw,14px) solid #8a6731;border-color:#c0954d #6d4f24 #5a401c #a57d3e;box-shadow:0 12px 36px #000c,inset 0 0 0 2px #2a1d0b,inset 0 0 40px #0009}
+@media(max-height:480px){#mini::before{inset:4px max(8px,calc(50% - 350px));border-width:7px}}
+#mini h2{text-shadow:0 2px 0 #0009}
+#goal,#btns button,#talk,#plaque,#pauze div{background-image:linear-gradient(175deg,#fff6d81f,#0000 45%,#6b4a1a24)}
