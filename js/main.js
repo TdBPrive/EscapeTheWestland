@@ -113,9 +113,10 @@ function hud(){
  const a=$('arrow');if(hintT>clock&&!busy){let id=target(S,area.id),i=area.it.find(q=>q.id==id&&!q.off);if(i){proj(i);let x=i.sx,y=i.sy;if(!i.front){x=innerWidth-x;y=innerHeight*.5;x=x<innerWidth/2?0:innerWidth}
   a.hidden=false;const hw=a.offsetWidth/2+8;x=Math.max(hw,Math.min(innerWidth-hw,x));y=Math.max(170,Math.min(innerHeight-130,y-34));a.textContent=(x<=hw+1?'← ':'')+'Die kant op'+(x>=innerWidth-hw-1?' →':'');a.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`}else a.hidden=true}else a.hidden=true;
 }
-let hv='';$('hint').onclick=async()=>{if(busy)return;const k=area.id+':'+target(S,area.id);if(hv!=k){hv=k;await say('Je geweten',story.vaag(S,area.id));return}
- S.hints++;S.extra-=30;G.flits(-30);hintT=clock+10;await say('Je geweten',story.hint(S,area.id));hintT=clock+10};
-// laat zien dat er tijd af gaat of bij komt
+// hint: kost een minuut, vijf tellen in beeld, en de klok staat zolang stil
+const HINT=5;$('hint').onclick=async()=>{if(busy||G.pauze||hintT>clock)return;const vrij=$('klok').hidden;
+ if(!vrij&&LIMIET+S.rek*300+S.extra-S.tijd<=60){await say('Je geweten','Een hint kost een minuut. Die heb je niet meer. Rennen, lapslans!');return}
+ snd.sfx('tik');S.hints++;if(!vrij){S.extra-=60;G.flits(-60)}hintT=clock+HINT;const e=$('hintkaart');e.querySelector('p').textContent=story.hint(S,area.id);e.hidden=true;void e.offsetWidth;e.hidden=false;klok()};
 G.flits=n=>{if($('klok').hidden)return;const e=document.createElement('b');e.className='flits';e.textContent=(n>0?'+':'−')+Math.abs(n)+' s';document.body.append(e);setTimeout(()=>e.remove(),1500)};
 $('mute').onclick=()=>$('mute').classList.toggle('off',snd.mute());
 /* pauze: klok, wereld, geluid en minigames staan stil */
@@ -135,7 +136,7 @@ function leven(dt){const bg=$('talk').hidden?'':$('who').textContent,pr=area.pra
   if(!ligt&&!r.pad&&m.parent==area.g&&r.pose!='til'&&r.maat===undefined){let a=(spreekt?Math.atan2(dx,dz):r.ry)-m.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));m.rotation.y+=a*Math.min(1,dt*(spreekt?5:1.2))}leef(m,clock,dt,o)}}
 let dagt=0,last=0,acc=0,fr=0;
 function frame(dt){
- clock+=dt;if(gestart&&!cine){const stil=busy>0&&($('mini').hidden||!bezig);if(!stil)S.tijd+=dt;$('klok').classList.toggle('stil',stil);klok()}if(!busy)move(dt);
+ clock+=dt;if(gestart&&!cine){const hk=hintT>clock;if(!hk)$('hintkaart').hidden=true;const stil=hk||busy>0&&($('mini').hidden||!bezig);if(!stil)S.tijd+=dt;$('klok').classList.toggle('stil',stil);klok()}if(!busy)move(dt);
  for(const f of area.upd)f(clock);leven(dt);
  if(cine)cine(dt,clock);else{cam.position.set(pos.x,1.68+Math.sin(walk*3.7)*.028,pos.z);cam.rotation.set(pit,yaw,0)}
  if((dagt-=dt)<0){dagt=.4;dag()}cam.updateMatrixWorld();oil.u.time.value=clock;oil.u.mad.value=S.sap==1?1.1:area.mad?.45:0;hud();
@@ -146,7 +147,7 @@ function loop(t){if(!G.stop)requestAnimationFrame(loop);const dt=Math.min(.05,(t
 G.info=()=>{R.info.autoReset=false;R.info.reset();oil.render(area.g,cam);const r=R.info.render;R.info.autoReset=true;return r.calls+' calls '+(r.triangles/1000|0)+'k'};G.frame=(dt=.016)=>{if(G.pauze)return;frame(dt);oil.render(area.g,cam)};G.stap=dt=>frame(dt);G.pos=pos;G.dag=()=>{fase0=-1;dag()};G.look=(y,p=0)=>{yaw=y;pit=p};G.busy=()=>busy;
 
 /* start en einde */
-async function begin(ns,plek){snd.start();$('deel').hidden=true;gestart=1;S=ns;for(const k in areas)delete areas[k];const id=build[S.area]?S.area:'plein';area=null;enter(id,plek&&free(get(id),plek[0],plek[1])?plek:null);$('ik').setAttribute('hidden','');$('title').classList.add('go');$('hud').hidden=false;busy++;await wait(1.7);$('title').hidden=true;busy--;story.begin(G)}
+async function begin(ns,plek){snd.start();$('deel').hidden=true;gestart=1;hintT=0;$('hintkaart').hidden=true;S=ns;for(const k in areas)delete areas[k];const id=build[S.area]?S.area:'plein';area=null;enter(id,plek&&free(get(id),plek[0],plek[1])?plek:null);$('ik').setAttribute('hidden','');$('title').classList.add('go');$('hud').hidden=false;busy++;await wait(1.7);$('title').hidden=true;busy--;story.begin(G)}
 G.end=async laat=>{busy++;await fade(1);const mm=Math.floor(S.tijd/60),ss=String(Math.floor(S.tijd%60)).padStart(2,'0');$('hud').hidden=true;snd.music('eind');
  const n=S.loop+1,uit={S:{...S},laat};S=fresh(n);pos.x=-1;pos.z=18;yaw=0;save();gestart=0;$('title').hidden=false;$('title').classList.remove('go');$('cont').hidden=true;$('ik').removeAttribute('hidden');
  const T=titel(uit);$('plaque').querySelector('h1').textContent=T[1];$('sub').textContent=`${T[2]} ${laat?'Op tijd op zijn werk':'Ontsnapt'} na ${mm}:${ss}. Aantal pogingen: ${n}. Aantal keer weg: 0.`;

@@ -100,3 +100,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #plaatje img{max-width:100%;max-height:calc(100% - 110px);user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default;pointer-events:auto}
 #plaatje button{min-height:46px;padding:8px 24px;background:var(--brick);color:#fbefd0;font:20px/1 Fell,serif}
 #klok.stil{opacity:.5}
+#hint small{display:block;font:12px/1 Alegreya,serif;white-space:nowrap;margin-top:1px}
+#hintkaart{position:fixed;z-index:7;left:12px;right:12px;margin:auto;max-width:460px;top:calc(142px + var(--st));background:var(--card);color:var(--ink);padding:12px 16px 16px;box-shadow:0 3px 0 #0006,0 10px 30px #0007;text-align:center;pointer-events:none}
+#hintkaart b{font:400 17px/1 Fell,serif;color:var(--brick)}#hintkaart p{font-size:20px;line-height:1.25;margin:4px 0 0}
+#hintkaart i{position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--brick);transform-origin:left;animation:aftel 5s linear forwards}
+@keyframes aftel{to{transform:scaleX(0)}}
+@media(max-height:480px){#hintkaart{top:calc(64px + var(--st))}}
