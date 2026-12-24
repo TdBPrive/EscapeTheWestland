@@ -5,7 +5,7 @@ import {build,dagfase} from './world.js';
 import * as snd from './audio.js';
 import {leef,wandel} from './mens.js';
 import {titel,deel} from './uitslag.js';
-import {story,goal,target,fresh,voortgang,losnu,LIMIET} from './story.js';
+import {story,goal,target,fresh,voortgang,losnu,LIMIET,ZOOI} from './story.js';
 
 const $=i=>document.getElementById(i),KEY='westland-escape',VERSIE='5.0',wait=s=>new Promise(r=>setTimeout(r,s*1000*(G.fast?0:1)));
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.outputColorSpace=T.SRGBColorSpace;
@@ -35,11 +35,11 @@ async function fade(on){$('fade').classList.toggle('on',on);await wait(.62)}
 async function go(id,at){busy++;await fade(1);enter(id,at);await wait(.1);await fade(0);busy--;story.enter?.[id]?.(G)}
 
 // Bewaart voortgang en plek. Een andere VERSIE dan die in de opslag begint opnieuw.
-let gestart=0;function save(){if(!gestart)return;try{localStorage.setItem(KEY,JSON.stringify({versie:VERSIE,S,plek:[pos.x,pos.z,yaw]}))}catch{}}
+let gestart=0;const proef=new URLSearchParams(location.search).has('einde');function save(){if(!gestart||proef)return;try{localStorage.setItem(KEY,JSON.stringify({versie:VERSIE,S,plek:[pos.x,pos.z,yaw]}))}catch{}}
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>document.hidden&&save());setInterval(save,4000);
 function refresh(){
  $('goal').textContent=goal(S);$('stamps').innerHTML=[['werk','W'],['familie','V'],['feest','F']].map(([k,l])=>`<i class="${S[k]?'on':''}">${l}</i>`).join('');$('stamps').hidden=!S.form;
- const b=[];if(S.form)b.push('Uitreisformulier');if(S.trossen&&!S.werk)b.push(`Trossen: ${S.trossen} van 6`);if(S.brief&&!S.werk)b.push('Veilingbrief');if(S.subsidie==1)b.push('Subsidieformulier');if(S.water==1)b.push('Glas water');if(S.sap==1)b.push(`Sinaasappels: ${S.sin.length} van 4`);if(S.kaart&&!S.shirt)b.push('Volle spaarkaart');if(S.shirt)b.push('Net bloesje');if(S.bandje&&!S.feest)b.push('Teejater-bandje');if(S.sleutel)b.push('Sleutel van De Raket');if(S.flessen)b.push(`Leeg goed: ${S.flessen}`);if(S.vet)b.push('40 liter frituurvet');if(S.bakje)b.push('Bakje gehaktballen');if(S.corso)b.push('Luchtruim (geleend)');{const n=Object.keys(losnu(S)).length;if(S.loop||n)b.push(`Losgelaten: ${n} van 3`)}
+ const b=[];if(S.form)b.push('Uitreisformulier');if(S.trossen&&!S.werk)b.push(`Trossen: ${S.trossen} van 6`);if(S.brief&&!S.werk)b.push('Veilingbrief');if(S.subsidie==1)b.push('Subsidieformulier');if(S.water==1)b.push('Glas water');if(S.sap==1)b.push(`Sinaasappels: ${S.sin.length} van 4`);if(S.kaart&&!S.shirt)b.push('Volle spaarkaart');if(S.shirt)b.push('Net bloesje');if(S.bandje&&!S.feest)b.push('Teejater-bandje');if(S.sleutel)b.push('Sleutel van De Raket');if(S.flessen)b.push(`Leeg goed: ${S.flessen} flessen`);if(S.leeg.length)b.push(S.nu.zooi?'Zooi: opgeruimd':`Zooi opgeruimd: ${S.leeg.length} van ${ZOOI} hoopjes`);if(S.vet)b.push('40 liter frituurvet');if(S.bakje)b.push('Bakje gehaktballen');if(S.corso)b.push('Luchtruim (geleend)');{const n=Object.keys(losnu(S)).length;if(S.loop||n)b.push(`Losgelaten: ${n} van 3`)}
  $('bag').replaceChildren(...b.map(t=>Object.assign(document.createElement('span'),{textContent:t})));
  for(const a of Object.values(areas))story.dress?.(a,S);
  if(area)tune();save();
@@ -154,11 +154,13 @@ G.end=async laat=>{busy++;await fade(1);const mm=Math.floor(S.tijd/60),ss=String
  const n=S.loop+1,vrij=laat>1,los=losnu(S),l=Object.keys(los).length,mee=vrij?{weg:S.weg+1}:{los,weg:S.weg},uit={S:{...S},laat,los:l,weg:S.weg+(vrij?1:0)};S=fresh(n,mee);pos.x=-1;pos.z=18;yaw=0;save();gestart=0;$('title').hidden=false;$('title').classList.remove('go');$('cont').hidden=true;$('ik').toggleAttribute('hidden',laat==2);
  const T=titel(uit);$('plaque').querySelector('h1').textContent=T[1];$('sub').textContent=`${T[2]} ${laat==1?'Op tijd op zijn werk':vrij?'Echt weg':'Ontsnapt'} na ${mm}:${ss}. Aantal pogingen: ${n}. ${vrij?'':`Losgelaten: ${l} van 3. `}Aantal keer echt weg: ${uit.weg}.`;
  $('deel').hidden=false;$('deel').onclick=()=>deel(uit,$('pic'),u=>{$('plaatje').querySelector('img').src=u;$('plaatje').hidden=false});G.uit=uit;
- $('start').textContent='Nog een keer ontsnappen';$('start').onclick=()=>begin(fresh(n,mee));if(vrij)$('start').textContent=laat==2?'Toch even terug':'Weer naar huis';
+ $('start').textContent='Nog een keer ontsnappen';$('start').onclick=()=>begin(fresh(n,mee));if(vrij)$('start').textContent=laat==2?'Toch even terug':'Weer naar huis';if(proef){$('start').textContent='Naar je eigen spel';$('start').onclick=()=>location.href=location.pathname}
  $('how').textContent=vrij?(laat==2?'Er ontbreekt iemand op het schilderij. Je mag altijd terug. Dat is precies het probleem.':'De enige die ooit wegging, en op tijd was voor het eten.'):l?`Echt weg kan. Je hebt ${l} van de 3 dingen losgelaten, en wat los is, blijft los.`:'Echt weg kan. Niet in één keer, wel in een paar. De Kweker strooit met tips, en de helft klopt.';await wait(.4);await fade(0);busy--};
 size();enter('plein');document.documentElement.style.setProperty('--doek',`url(${doekUrl()})`);
 let old=null,plek=null,ronde=0,mee={};$('plaatjedicht').onclick=()=>$('plaatje').hidden=true;try{const o=JSON.parse(localStorage.getItem(KEY));ronde=o?.S?.loop||0;mee={los:o?.S?.los,weg:o?.S?.weg};if(o?.versie==VERSIE){old={...fresh(),...o.S};plek=o.plek}}catch{}
 $('start').onclick=()=>begin(fresh(ronde,mee));
+// ?einde: rechtstreeks naar het echte einde kijken, zonder je eigen spel aan te raken
+if(proef){old=null;$('start').textContent='Bekijk het echte einde';$('how').textContent='Je eigen spel blijft bewaard.';$('start').onclick=()=>begin({...fresh(2,{los:{maal:1,zooi:1,broers:1}}),area:'glas',bus:1,form:1,sap:3,tijd:1260,mis:3,hints:2})}
 if(old&&(old.tijd>3||old.bus)){$('cont').hidden=false;$('cont').onclick=()=>begin(old,plek)}
-document.fonts?.ready.then(async()=>{await Promise.allSettled([document.fonts.load('20px Fell'),document.fonts.load('20px Alegreya')]);delete areas.plein;enter('plein');G.ready=true;$('start').disabled=false;$('start').textContent=$('cont').hidden?'Stap het schilderij in':'Opnieuw beginnen'});
+document.fonts?.ready.then(async()=>{await Promise.allSettled([document.fonts.load('20px Fell'),document.fonts.load('20px Alegreya')]);delete areas.plein;enter('plein');G.ready=true;$('start').disabled=false;$('start').textContent=proef?'Bekijk het echte einde':$('cont').hidden?'Stap het schilderij in':'Opnieuw beginnen'});
 if(!new URLSearchParams(location.search).has('stil'))requestAnimationFrame(loop);
