@@ -4,9 +4,10 @@ import {Oil,doekUrl} from './paint.js';
 import {build,dagfase} from './world.js';
 import * as snd from './audio.js';
 import {leef,wandel} from './mens.js';
+import {titel,deel} from './uitslag.js';
 import {story,goal,target,fresh,voortgang,LIMIET} from './story.js';
 
-const $=i=>document.getElementById(i),KEY='westland-escape',VERSIE='3.3',wait=s=>new Promise(r=>setTimeout(r,s*1000*(G.fast?0:1)));
+const $=i=>document.getElementById(i),KEY='westland-escape',VERSIE='4.0',wait=s=>new Promise(r=>setTimeout(r,s*1000*(G.fast?0:1)));
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.outputColorSpace=T.SRGBColorSpace;
 const oil=new Oil(R),cam=new T.PerspectiveCamera(70,1,.1,900);cam.rotation.order='YXZ';
 let S=fresh(),area=null,areas={},yaw=0,pit=0,busy=0,near=null,clock=0,cine=null,qual=.7,vis=0;try{qual=+localStorage.getItem(KEY+'-scherp')||.7}catch{}
@@ -64,7 +65,7 @@ async function act(i){if(!i||busy)return;snd.sfx('tik');const dicht=story.blok(S
  if(!i.go){const dx=i.x-pos.x,dz=i.z-pos.z,y0=yaw,p0=pit;let ty=Math.atan2(-dx,-dz);while(ty-y0>Math.PI)ty-=6.2832;while(ty-y0<-Math.PI)ty+=6.2832;const tp=Math.atan2((i.y||1.5)-1.68,Math.hypot(dx,dz)+.3)-(innerHeight>innerWidth?.13:.1);
   for(let k=1;k<=12&&!G.fast;k++){const e=k/12;yaw=y0+(ty-y0)*e;pit=p0+(tp-p0)*e;await wait(.016)}}
  let nb=2.4;area.prater=null;for(const m of area.mensen||[]){if(!m.visible)continue;m.getWorldPosition(v);const d=Math.hypot(v.x-i.x,v.z-i.z);if(d<nb){nb=d;area.prater=m}}const ar=area;
- try{await f(G,i)}finally{ar.prater=null;busy--;refresh()}}
+ try{await story.vooraf(G,area.id,i.id);await f(G,i)}finally{ar.prater=null;busy--;refresh()}}
 $('act').onclick=()=>act(near);
 
 /* besturing */
@@ -143,14 +144,15 @@ function loop(t){if(!G.stop)requestAnimationFrame(loop);const dt=Math.min(.05,(t
 G.info=()=>{R.info.autoReset=false;R.info.reset();oil.render(area.g,cam);const r=R.info.render;R.info.autoReset=true;return r.calls+' calls '+(r.triangles/1000|0)+'k'};G.frame=(dt=.016)=>{if(G.pauze)return;frame(dt);oil.render(area.g,cam)};G.stap=dt=>frame(dt);G.pos=pos;G.dag=()=>{fase0=-1;dag()};G.look=(y,p=0)=>{yaw=y;pit=p};G.busy=()=>busy;
 
 /* start en einde */
-async function begin(ns,plek){snd.start();gestart=1;S=ns;for(const k in areas)delete areas[k];const id=build[S.area]?S.area:'plein';area=null;enter(id,plek&&free(get(id),plek[0],plek[1])?plek:null);$('ik').setAttribute('hidden','');$('title').classList.add('go');$('hud').hidden=false;busy++;await wait(1.7);$('title').hidden=true;busy--;story.begin(G)}
+async function begin(ns,plek){snd.start();$('deel').hidden=true;gestart=1;S=ns;for(const k in areas)delete areas[k];const id=build[S.area]?S.area:'plein';area=null;enter(id,plek&&free(get(id),plek[0],plek[1])?plek:null);$('ik').setAttribute('hidden','');$('title').classList.add('go');$('hud').hidden=false;busy++;await wait(1.7);$('title').hidden=true;busy--;story.begin(G)}
 G.end=async laat=>{busy++;await fade(1);const mm=Math.floor(S.tijd/60),ss=String(Math.floor(S.tijd%60)).padStart(2,'0');$('hud').hidden=true;snd.music('eind');
- const n=S.loop+1;S=fresh(n);pos.x=-1;pos.z=18;yaw=0;save();gestart=0;$('title').hidden=false;$('title').classList.remove('go');$('cont').hidden=true;$('ik').removeAttribute('hidden');
- $('plaque').querySelector('h1').textContent='Jonge Westlander op het plein';$('sub').textContent=`Olieverf op doek, 1904 tot heden. Vaste collectie, wordt niet uitgeleend. ${laat?'Op tijd op zijn werk':'Ontsnapt'} na ${mm}:${ss}. Aantal pogingen: ${n}. Aantal keer weg: 0.`;
- $('start').textContent='Nog een keer ontsnappen';$('start').onclick=()=>begin(fresh(n));$('how').textContent='Het helpt niet.';await wait(.4);await fade(0);busy--};
+ const n=S.loop+1,uit={S:{...S},laat};S=fresh(n);pos.x=-1;pos.z=18;yaw=0;save();gestart=0;$('title').hidden=false;$('title').classList.remove('go');$('cont').hidden=true;$('ik').removeAttribute('hidden');
+ const T=titel(uit);$('plaque').querySelector('h1').textContent=T[1];$('sub').textContent=`${T[2]} ${laat?'Op tijd op zijn werk':'Ontsnapt'} na ${mm}:${ss}. Aantal pogingen: ${n}. Aantal keer weg: 0.`;
+ $('deel').hidden=false;$('deel').onclick=()=>deel(uit,$('pic'),u=>{$('plaatje').querySelector('img').src=u;$('plaatje').hidden=false});G.uit=uit;
+ $('start').textContent='Nog een keer ontsnappen';$('start').onclick=()=>begin(fresh(n));$('how').textContent=n==1?'Het helpt niet. Maar het wordt wel anders: andere opa, andere codes, andere geheimen.':'Het helpt nog steeds niet.';await wait(.4);await fade(0);busy--};
 size();enter('plein');document.documentElement.style.setProperty('--doek',`url(${doekUrl()})`);
-let old=null,plek=null;try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.versie==VERSIE){old={...fresh(),...o.S};plek=o.plek}}catch{}
-$('start').onclick=()=>begin(fresh(old?.loop||0));
+let old=null,plek=null,ronde=0;$('plaatjedicht').onclick=()=>$('plaatje').hidden=true;try{const o=JSON.parse(localStorage.getItem(KEY));ronde=o?.S?.loop||0;if(o?.versie==VERSIE){old={...fresh(),...o.S};plek=o.plek}}catch{}
+$('start').onclick=()=>begin(fresh(ronde));
 if(old&&(old.tijd>3||old.bus)){$('cont').hidden=false;$('cont').onclick=()=>begin(old,plek)}
 document.fonts?.ready.then(async()=>{await Promise.allSettled([document.fonts.load('20px Fell'),document.fonts.load('20px Alegreya')]);delete areas.plein;enter('plein');G.ready=true;$('start').disabled=false;$('start').textContent=$('cont').hidden?'Stap het schilderij in':'Opnieuw beginnen'});
 if(!new URLSearchParams(location.search).has('stil'))requestAnimationFrame(loop);

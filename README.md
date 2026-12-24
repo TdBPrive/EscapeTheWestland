@@ -19,6 +19,7 @@ Er is geen bouwstap. Start een lokale server (`python3 -m http.server`) en open 
 | --- | --- |
 | `js/story.js` | alle teksten, puzzels, volgorde en minigames |
 | `js/world.js` | alle plekken |
+| `js/uitslag.js` | titels aan het eind en het plaatje om te delen |
 | `js/mens.js` | mensen en aliens: uiterlijk, skelet en beweging |
 | `js/kit.js` | bouwdoos: huizen, bomen, mensen, spullen |
 | `js/paint.js` | verfstreken en olieverffilter |
