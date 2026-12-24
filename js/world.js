@@ -34,7 +34,7 @@ const inst=(A,geo,m,list,f)=>{const I=new T.InstancedMesh(geo,m,list.length),o=n
 function verte(A,R=260,hole=48){const g=new T.Group;gable(g,15,2.2,12,'#93a596');const n=[[],[]];for(let x=-R;x<R;x+=18)for(let z=-R;z<R;z+=15){if(Math.abs(x-4)<hole&&Math.abs(z-3)<hole)continue;n[rnd()<.7?0:1].push([x+rr(-1,1),0,z])}
  const s=new T.Shape;s.moveTo(-6,0);s.lineTo(-6,2.4);s.lineTo(-4,3.6);s.lineTo(-2,2.4);s.lineTo(0,3.6);s.lineTo(2,2.4);s.lineTo(4,3.6);s.lineTo(6,2.4);s.lineTo(6,0);const e=new T.ExtrudeGeometry(s,{depth:15,bevelEnabled:false});e.translate(0,0,-7.5);e.rotateY(Math.PI/2);
  const c=canvas(256),x=c.getContext('2d');x.fillStyle='#9fb0a2';x.fillRect(0,0,256,256);for(let i=0;i<16;i++)for(let k=0;k<16;k++){x.fillStyle=['#a9b9ab','#8fa296','#b9c4b0','#7f9489'][rnd()*4|0];x.fillRect(i*16+1.5,k*16+1.5,13,13)}painterize(c,{size:5,jit:16,alpha:.4});const t=tex(c,true);t.repeat.set(.12,.12);
- const mm=['#ffffff','#ffc56e'].map(q=>new T.MeshBasicMaterial({map:t,color:q}));mm.forEach((q,i)=>inst(A,e,q,n[i]));A.glaswit=mm[0];A.glasgeel=mm[1]}
+ const mm=['#ffffff','#ffc56e'].map(q=>new T.MeshBasicMaterial({map:t,color:q}));A.geel=mm.map((q,i)=>inst(A,e,q,n[i]))[1];A.glaswit=mm[0];A.glasgeel=mm[1]}
 const sterren=A=>{const p=[];for(let i=0;i<420;i++){const a=rnd()*6.283,e=rr(.12,1.5);p.push(Math.cos(a)*Math.cos(e)*285,Math.sin(e)*285,Math.sin(a)*Math.cos(e)*285)}const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p,3));A.sterren=new T.Points(g,new T.PointsMaterial({color:'#fff0c8',size:2.6,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));A.sterren.visible=false;A.g.add(A.sterren)};
 const licht=(A,x,y,z,i=14,r=13,c='#ffbe6a')=>{const l=new T.PointLight(c,0,r,1.35);l.userData.i=i;A.add(l,x,y,z);(A.lampen||=[]).push(l)};
 // plassen spiegelen de lucht en de huizen
@@ -157,6 +157,9 @@ plein(S){
  // Gijs Kuil, die over het kerkhof gaat, met z'n hark en een kruiwagen vol blad
  put(A,person({coat:'#4b5a3f',legs:'#3a382f',hair:'#a39a86',hat:'pet',beard:1,scarf:'#6b5a3a',klomp:1,pose:'kruis',belly:.06}),-13.4,-9.9,.5);A.wall(-13.4,-9.9,.6,.6);A.use('kuil',-13.2,-9.7,{label:'Gijs Kuil, beheerder',r:2.5});
  {const g=new T.Group,w=wood('#a08250'),k=mat('#4b4a46');bar(g,[0,0,0],[.25,1.75,-.15],.022,w);at(g,box(.62,.05,.05,k),0,.05,0,0,.2);for(let i=0;i<9;i++)bar(g,[-.29+i*.072,.05,0],[-.29+i*.072,-.02,.09],.009,k,.009,4);st(g,-14,.02,-9.6)}
+ // alleen te zien vanuit de raket: verlichte kassen die samen WOS spellen, recht voor de camera
+ {const F=[['10001','10001','10001','10101','10101','10101','01010'],['01110','10001','10001','10001','10001','10001','01110'],['01111','10000','10000','01110','00001','00001','11110']],f=[-.735,.678],r=[-.678,-.735],a=5.7,b=7.6,gl=new T.MeshBasicMaterial({color:'#ffd070'}),q=new T.BoxGeometry(5,4.4,6.8);
+  A.wos=F.map((l,n)=>{const p=[];l.forEach((s,j)=>[...s].forEach((c,i)=>{if(c=='1'){const u=(i+n*6-8)*a,v=(3-j)*b;p.push([-25+r[0]*u+f[0]*v,2.6,70+r[1]*u+f[1]*v])}}));const m=inst(A,q,gl,p,o=>{o.rotation.y=Math.atan2(f[0],f[1])});m.castShadow=m.receiveShadow=false;m.visible=false;return m})}
  // Tweekus Zwinkels, bij de dertig centimeter die van hem is
  put(A,person({coat:'#5d6a4e',legs:'#4a463d',hair:'#a39a86',hat:'pet',scarf:'#8d3f2a',pose:'kruis',beard:1,s:.96}),29.3,-11.9,-1.1);A.wall(29.3,-11.9,.5,.5);A.use('tweekus',29.2,-11.7,{label:'Tweekus Zwinkels',r:2.4});
  {const g=new T.Group;at(g,box(.12,1,.12,wood('#8a6a45')),0,.5,0);at(g,sph(.09,mat('#a23b24')),0,1.02,0);st(g,27.9,0,-12.6);st(box(.35,.04,3.4,mat('#5f7f80')),27.9,.03,-12.6);st(sign(['30 CM','VAN MIJ'],.6,.34,'#e3d3a9','#1c211e'),27.9,.62,-12.5)}

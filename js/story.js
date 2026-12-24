@@ -163,9 +163,9 @@ async function lancering(G){
  G.snd.sfx('raket');A.g.fog.far=700;A.g.fog.near=90;A.flame.visible=true;const p0=r.position.clone();let t=0;
  await new Promise(done=>{G.setCine(dt=>{t+=G.fast?1:dt;const h=t<2.2?Math.random()*.06:Math.min(150,(t-2.2)**2.35*1.5);r.position.set(p0.x,p0.y+h,p0.z);
   if(t<4){cam.position.set(16+Math.random()*.04,1.7,3);cam.lookAt(p0.x,4+h*.8,p0.z)}else{r.visible=false;const q=Math.min(1,(t-4)/6.5);cam.position.set(p0.x-3+q*25,8+h*.72,p0.z+7+q*10);cam.lookAt(p0.x-18-q*50,-q*30,p0.z+30+q*70)}
-  if(t>4&&!A.mus){A.mus=1;G.snd.music('raket')}if(t>10.5&&done){done();done=null}})});
- await G.say('','Onder je: glas. Glas tot de horizon. Van hierboven lijkt het verdomme wel een patroon.');
- await G.fade(1);G.setCine(null);r.visible=true;r.position.copy(p0);A.flame.visible=false;A.mus=0;G.snd.music('stil');await G.wait(1.2);await G.go('kamer');
+  if(t>4&&!A.mus){A.mus=1;G.snd.music('raket')}A.wos.forEach((l,i)=>{if(t>7.4+i*.9&&!l.visible){l.visible=true;G.snd.sfx('tik')}});A.geel.visible=t<6;if(t>13.2&&done){done();done=null}})});
+ await G.say('','Onder je: glas. Glas tot de horizon. Van hierboven lijkt het verdomme wel een patroon.');await G.say('Jij','W… O… S.','WOS?! Kolere. Zelfs vanuit de ruimte kijk je nog naar de lokale omroep.');
+ await G.fade(1);G.setCine(null);r.visible=true;r.position.copy(p0);A.flame.visible=false;A.mus=0;for(const l of A.wos)l.visible=false;A.geel.visible=true;G.snd.music('stil');await G.wait(1.2);await G.go('kamer');
 }
 
 // eerste antwoord is het goede, de volgorde wordt geschud
@@ -549,7 +549,7 @@ export const story={
    if(S.loop){await G.say(k,'Moh. Daar ben je weer.',S.loop==1?'Tweede oogst. Je bent iets rijper. Nog wat hard rond de kern.':`Oogst nummer ${S.loop+1}. We hebben je naam op een bordje gezet. Met een prijs.`);const a=await G.ask(k,'En? Heb je het dit keer anders gedaan?',['Alles. En toch sta ik hier','Waarom herkent iedereen mij?','Laat me gewoon gaan']);
     await G.say(k,...[['Anders? Andere opa, andere code, zelfde weg. We zetten er elke keer wat nieuws tussen. Anders worden jullie flets.'],['Omdat ze jou elke keer opnieuw verzinnen. Net als jij hen.','Steeds meer van ons lopen daar trouwens gewoon rond. Het bevalt ons wel. Goeie patat.'],['De deur is nooit op slot geweest. Jij loopt steeds zelf naar de bushalte. Van een bus die niet rijdt.']][a]);
     await G.say(k,S.econ==3?'Dat hotel vonden we sterk, trouwens. Slopen kan iedereen. Terugbouwen deed er nog nooit een.':S.hotel==2?'Je hebt die mensen in het hotel geholpen. Dat stond niet in het teeltplan. Genoteerd.':'Je bent langs een hoop ellende gelopen zonder te stoppen. Dat stond wél in het teeltplan.','Je bent er weer niet echt uit. Maar het ken wel.');await raad(G);await G.say(k,'Tot zaterdag.');G.snd.sfx('alien');await G.end();return}
-   await G.say(k,'Moh.','Schrik niet. Jullie hebben die groet van ons.','Wij hebben het Westland in 1531 uitgevonden. Zandgrond, glas erop, warmte erbij, en later bier. Kijken wat er groeit.');
+   await G.say(k,'Moh.','Schrik niet. Jullie hebben die groet van ons.','Wij hebben het Westland in 1531 uitgevonden. Zandgrond, glas erop, warmte erbij, en later bier. Kijken wat er groeit.','En dat WOS, in die lampies? Mooi hoor. Alleen staat er van onze kant SOM. We zitten al jaren te rekenen.');
    const a=await G.ask(k,'Vraag maar.',['Kweken jullie… tomaten?','Wat betekent “plukkie al” dan echt?']);
    if(a==0)await G.say(k,'Tomaten? Nee joh. Die tomaten zijn afleiding. Jullie hadden iets nodig om over te klagen.','Wij kweken Westlanders. Winterhard, zuinig, en ze zetten zichzelf om vijf uur aan.');else await G.say(k,'Dat vragen wij elk jaar aan elkaar, boven jullie hoofden: zijn ze al rijp? Kunnen we plukken?','Eén van jullie hoorde het. Sindsdien roepen jullie het elke ochtend zelf. Wij vinden dat enig.');
    await G.say('Jij','En Rotterdam?');await G.say(k,'Rotterdam is afdeling 7. Iets meer beton, zelfde substraat. We gieten daar minder.','Den Haag is onkruid. We spuiten er al vierhonderd jaar tegen. Er groeien alleen maar meer ambtenaren.','Amsterdam is een showroom. En de Achterhoek hebben we ooit laten doordraaien.');
