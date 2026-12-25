@@ -114,9 +114,9 @@ function hud(){
   a.hidden=false;const hw=a.offsetWidth/2+8;x=Math.max(hw,Math.min(innerWidth-hw,x));y=Math.max(170,Math.min(innerHeight-130,y-34));a.textContent=(x<=hw+1?'← ':'')+'Die kant op'+(x>=innerWidth-hw-1?' →':'');a.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`}else a.hidden=true}else a.hidden=true;
 }
 // hint: kost een minuut, vijf tellen in beeld, en de klok staat zolang stil
-const HINT=5;$('hint').onclick=async()=>{if(busy||G.pauze||hintT>clock)return;const vrij=$('klok').hidden;
- if(!vrij&&LIMIET+S.rek*300+S.extra-S.tijd<=60){await say('Je geweten','Een hint kost een minuut. Die heb je niet meer. Rennen, lapslans!');return}
- snd.sfx('tik');S.hints++;if(!vrij){S.extra-=60;G.flits(-60)}hintT=clock+HINT;const e=$('hintkaart');e.querySelector('p').textContent=story.hint(S,area.id);e.hidden=true;void e.offsetWidth;e.hidden=false;klok()};
+const HINT=5;$('hint').onclick=async()=>{if(busy||G.pauze||hintT>clock)return;
+ if(LIMIET+S.rek*300+S.extra-S.tijd<=60){await say('Je geweten','Een hint kost een minuut. Die heb je niet meer. Rennen, lapslans!');return}
+ snd.sfx('tik');S.hints++;S.extra-=60;G.flits(-60);hintT=clock+HINT;const e=$('hintkaart');e.querySelector('p').textContent=story.hint(S,area.id);e.hidden=true;void e.offsetWidth;e.hidden=false;klok()};
 G.flits=n=>{if($('klok').hidden)return;const e=document.createElement('b');e.className='flits';e.textContent=(n>0?'+':'−')+Math.abs(n)+' s';document.body.append(e);setTimeout(()=>e.remove(),1500)};
 // de radar: het oog uit de automaat van Krelis. Groene stippen zijn stapels leeg goed op deze plek.
 $('radar').onclick=()=>{S.radar=S.radar?0:1;snd.sfx('tik')};
@@ -135,7 +135,7 @@ $('pz').onclick=()=>pauze(true);$('pzdoor').onclick=()=>pauze(false);$('pzstop')
 addEventListener('keydown',e=>{if((e.code=='Escape'||e.code=='KeyP')&&!e.repeat)pauze(!G.pauze)});document.addEventListener('visibilitychange',()=>document.hidden&&pauze(true));
 
 /* de klok: loopt in het echt door, ook als iemand staat te kletsen */
-let kt='';function klok(){const r=LIMIET+S.rek*300+S.extra-S.tijd,vrij=area.id=='kamer'||area.id=='glas'||area.id=='ver'||!S.bus,e=$('klok');e.hidden=vrij;if(vrij)return;const x=Math.max(0,Math.ceil(r)),t=(x/60|0)+':'+String(x%60).padStart(2,'0');if(t!=kt){kt=t;e.textContent=t;e.classList.toggle('krap',r<180)}
+let kt='';function klok(){const r=LIMIET+S.rek*300+S.extra-S.tijd,vrij=area.id=='kamer'||area.id=='glas'||area.id=='ver'||!S.bus,e=$('klok');e.hidden=$('hint').hidden=vrij;if(vrij)return;const x=Math.max(0,Math.ceil(r)),t=(x/60|0)+':'+String(x%60).padStart(2,'0');if(t!=kt){kt=t;e.textContent=t;e.classList.toggle('krap',r<180)}
  if(r<=0&&!busy){S.tijd=LIMIET+S.rek*300+S.extra-.01;busy++;story.teLaat(G).finally(()=>{busy--;refresh()})}}
 /* lus */
 let kras=0;
