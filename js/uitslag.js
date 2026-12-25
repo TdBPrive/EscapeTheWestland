@@ -13,7 +13,7 @@ const TITELS=[
  [u=>u.S.torenbetrapt,'Klokkenluider van Naaldwijk','Betrapt door de koster. En door God.'],
  [u=>u.S.dienstn>=24,'Tuinder in Hart en Nieren','Sorteert foutloos. Komt dus nooit meer weg.'],
  [u=>u.S.gokwinst>=240,'Handelaar in Minuten','Tedward wil hem overnemen.'],
- [u=>u.S.geld==6,'Statiegeldbaron','Liep rinkelend de ruimte in.'],
+ [u=>u.S.inge>=12,'Statiegeldbaron','Liep rinkelend de ruimte in.'],
  [u=>u.S.mis>=14,'Lampelul met Doorzettingsvermogen','Alles fout, toch ontsnapt.'],
  [u=>u.S.mis<=2,'Onberispelijke Neef','Bijna geen fout gemaakt. Verdacht.'],
  [u=>u.S.hotel==2,'Geweten van het Plein','Deed iets goeds. Kreeg er niks voor.'],

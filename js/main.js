@@ -5,7 +5,7 @@ import {build,dagfase} from './world.js';
 import * as snd from './audio.js';
 import {leef,wandel} from './mens.js';
 import {titel,deel} from './uitslag.js';
-import {story,goal,target,fresh,voortgang,losnu,LIMIET,ZOOI} from './story.js';
+import {story,goal,target,fresh,voortgang,losnu,LIMIET,ZOOI,elders} from './story.js';
 
 const $=i=>document.getElementById(i),KEY='westland-escape',VERSIE='5.0',wait=s=>new Promise(r=>setTimeout(r,s*1000*(G.fast?0:1)));
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.outputColorSpace=T.SRGBColorSpace;
@@ -39,7 +39,7 @@ let gestart=0;const proef=new URLSearchParams(location.search).has('einde');func
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>document.hidden&&save());setInterval(save,4000);
 function refresh(){
  $('goal').textContent=goal(S);$('stamps').innerHTML=[['werk','W'],['familie','V'],['feest','F']].map(([k,l])=>`<i class="${S[k]?'on':''}">${l}</i>`).join('');$('stamps').hidden=!S.form;
- const b=[];if(S.form)b.push('Uitreisformulier');if(S.trossen&&!S.werk)b.push(`Trossen: ${S.trossen} van 6`);if(S.brief&&!S.werk)b.push('Veilingbrief');if(S.subsidie==1)b.push('Subsidieformulier');if(S.water==1)b.push('Glas water');if(S.sap==1)b.push(`Sinaasappels: ${S.sin.length} van 4`);if(S.kaart&&!S.shirt)b.push('Volle spaarkaart');if(S.shirt)b.push('Net bloesje');if(S.bandje&&!S.feest)b.push('Teejater-bandje');if(S.sleutel)b.push('Sleutel van De Raket');if(S.flessen)b.push(`Leeg goed: ${S.flessen} flessen`);if(S.leeg.length)b.push(S.nu.zooi?'Zooi: opgeruimd':`Zooi opgeruimd: ${S.leeg.length} van ${ZOOI} hoopjes`);if(S.vet)b.push('40 liter frituurvet');if(S.bakje)b.push('Bakje gehaktballen');if(S.corso)b.push('Luchtruim (geleend)');{const n=Object.keys(losnu(S)).length;if(S.loop||n)b.push(`Losgelaten: ${n} van 3`)}
+ const b=[];if(S.form)b.push('Uitreisformulier');if(S.trossen&&!S.werk)b.push(`Trossen: ${S.trossen} van 6`);if(S.brief&&!S.werk)b.push('Veilingbrief');if(S.subsidie==1)b.push('Subsidieformulier');if(S.water==1)b.push('Glas water');if(S.sap==1)b.push(`Sinaasappels: ${S.sin.length} van 4`);if(S.kaart&&!S.shirt)b.push('Volle spaarkaart');if(S.shirt)b.push('Net bloesje');if(S.bandje&&!S.feest)b.push('Teejater-bandje');if(S.sleutel)b.push('Sleutel van De Raket');if(S.tas)b.push(`Leeg goed: ${S.tas} ${S.tas==1?'stapel':'stapels'}`);if(S.nu.zooi)b.push('Zooi: opgeruimd');if(S.vet)b.push('40 liter frituurvet');if(S.bakje)b.push('Bakje gehaktballen');if(S.corso)b.push('Luchtruim (geleend)');{const n=Object.keys(losnu(S)).length;if(S.loop||n)b.push(`Losgelaten: ${n} van 3`)}
  $('bag').replaceChildren(...b.map(t=>Object.assign(document.createElement('span'),{textContent:t})));
  for(const a of Object.values(areas))story.dress?.(a,S);
  if(area)tune();save();
@@ -110,7 +110,7 @@ function hud(){
  const seen={};if(!busy)for(const i of live()){proj(i);if(!i.front||i.dist>11||i.dist<i.r*.6||i.sx<0||i.sx>innerWidth||i.sy<150||i.sy>innerHeight-110)continue;if(i==near)continue;seen[i.id]=1;if(i.y==1.5&&!i.go){v.set(i.x,2.15,i.z).project(cam);i.sy=(1-v.y)/2*innerHeight}let e=lab[i.id];if(!e){e=lab[i.id]=document.createElement('span');$('labels').append(e)}
   e.textContent=i.label;e.style.opacity=Math.min(1,(11-i.dist)/3);e.style.transform=`translate(${i.sx|0}px,${i.sy|0}px) translate(-50%,-50%)`}
  for(const k in lab)if(!seen[k]){lab[k].remove();delete lab[k]}
- const a=$('arrow');if(hintT>clock&&!busy){let id=target(S,area.id),i=area.it.find(q=>q.id==id&&!q.off);if(i){proj(i);let x=i.sx,y=i.sy;if(!i.front){x=innerWidth-x;y=innerHeight*.5;x=x<innerWidth/2?0:innerWidth}
+ radar(); const a=$('arrow');if(hintT>clock&&!busy){let id=target(S,area.id),i=area.it.find(q=>q.id==id&&!q.off);if(i){proj(i);let x=i.sx,y=i.sy;if(!i.front){x=innerWidth-x;y=innerHeight*.5;x=x<innerWidth/2?0:innerWidth}
   a.hidden=false;const hw=a.offsetWidth/2+8;x=Math.max(hw,Math.min(innerWidth-hw,x));y=Math.max(170,Math.min(innerHeight-130,y-34));a.textContent=(x<=hw+1?'← ':'')+'Die kant op'+(x>=innerWidth-hw-1?' →':'');a.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`}else a.hidden=true}else a.hidden=true;
 }
 // hint: kost een minuut, vijf tellen in beeld, en de klok staat zolang stil
@@ -118,6 +118,13 @@ const HINT=5;$('hint').onclick=async()=>{if(busy||G.pauze||hintT>clock)return;co
  if(!vrij&&LIMIET+S.rek*300+S.extra-S.tijd<=60){await say('Je geweten','Een hint kost een minuut. Die heb je niet meer. Rennen, lapslans!');return}
  snd.sfx('tik');S.hints++;if(!vrij){S.extra-=60;G.flits(-60)}hintT=clock+HINT;const e=$('hintkaart');e.querySelector('p').textContent=story.hint(S,area.id);e.hidden=true;void e.offsetWidth;e.hidden=false;klok()};
 G.flits=n=>{if($('klok').hidden)return;const e=document.createElement('b');e.className='flits';e.textContent=(n>0?'+':'−')+Math.abs(n)+' s';document.body.append(e);setTimeout(()=>e.remove(),1500)};
+// de radar: het oog uit de automaat van Krelis. Groene stippen zijn stapels leeg goed op deze plek.
+$('radar').onclick=()=>{S.radar=S.radar?0:1;snd.sfx('tik')};
+function radar(){const e=$('radar'),aan=S.kapot&&!['kamer','glas','ver','corso'].includes(area.id);e.hidden=!aan;if(!aan)return;e.classList.toggle('uit',!S.radar);const x=e.querySelector('canvas').getContext('2d'),t=clock*2.4;x.setTransform(1,0,0,1,88,88);x.clearRect(-88,-88,176,176);x.fillStyle='#0f1f17';x.beginPath();x.arc(0,0,84,0,7);x.fill();x.lineWidth=5;x.strokeStyle='#c79a52';x.stroke();
+ const L=(area.raap||[]).filter(r=>!S.leeg.includes(r.id)),el=elders(S,area.id);
+ if(S.radar){x.strokeStyle='#4e8a5a';x.lineWidth=1.5;for(const r of[28,55]){x.beginPath();x.arc(0,0,r,0,7);x.stroke()}for(let i=0;i<14;i++){x.fillStyle=`rgba(120,220,140,${.2-i*.014})`;x.beginPath();x.moveTo(0,0);x.arc(0,0,80,t-i*.07-.07,t-i*.07);x.fill()}
+  x.fillStyle='#f0e2bd';x.beginPath();x.moveTo(0,-9);x.lineTo(7,8);x.lineTo(-7,8);x.fill();const c=Math.cos(yaw),s=Math.sin(yaw);for(const r of L){const dx=r.x-pos.x,dz=r.z-pos.z;let a=dx*c-dz*s,b=dx*s+dz*c;const d=Math.hypot(a,b)||1,k=Math.min(74,d*3.2)/d,f=1+.25*Math.sin(clock*6);x.fillStyle='#ffd070';x.beginPath();x.arc(a*k,b*k,8*f,0,7);x.fill()}}
+ const u=!S.radar?'radar uit':S.inge>=ZOOI?'Genoeg opgeruimd':`${S.inge} van ${ZOOI} ingeleverd. `+(L.length?`Hier nog ${L.length}`:el.length?'Zoek in '+el.slice(0,2).join(' of '):'Alles is geraapt'),b=e.querySelector('b');if(b.textContent!=u)b.textContent=u}
 // ♪ zet alleen de teringherrie uit; al het geluid uit kan in het pauzescherm
 const knoppen=()=>{const s=snd.staat();$('mute').classList.toggle('off',!s.herrie||!s.geluid);$('mute').setAttribute('aria-pressed',s.herrie);$('pzherrie').textContent=`Teringherrie: ${s.herrie?'aan':'uit'}`;$('pzgeluid').textContent=`Al het geluid: ${s.geluid?'aan':'uit'}`};
 const herrie=()=>{if(!snd.staat().geluid)snd.mute();else snd.herrie();knoppen()};$('mute').onclick=herrie;$('pzherrie').onclick=()=>{snd.herrie();knoppen()};$('pzgeluid').onclick=()=>{snd.mute();knoppen()};knoppen();
@@ -157,7 +164,7 @@ G.end=async laat=>{busy++;await fade(1);const mm=Math.floor(S.tijd/60),ss=String
  $('start').textContent='Nog een keer ontsnappen';$('start').onclick=()=>begin(fresh(n,mee));if(vrij)$('start').textContent=laat==2?'Toch even terug':'Weer naar huis';if(proef){$('start').textContent='Naar je eigen spel';$('start').onclick=()=>location.href=location.pathname}
  $('how').textContent=vrij?(laat==2?'Er ontbreekt iemand op het schilderij. Je mag altijd terug. Dat is precies het probleem.':'De enige die ooit wegging, en op tijd was voor het eten.'):l?`Echt weg kan. Je hebt ${l} van de 3 dingen losgelaten, en wat los is, blijft los.`:'Echt weg kan. Niet in één keer, wel in een paar. De Kweker strooit met tips, en de helft klopt.';await wait(.4);await fade(0);busy--};
 size();enter('plein');document.documentElement.style.setProperty('--doek',`url(${doekUrl()})`);
-let old=null,plek=null,ronde=0,mee={};$('plaatjedicht').onclick=()=>$('plaatje').hidden=true;try{const o=JSON.parse(localStorage.getItem(KEY));ronde=o?.S?.loop||0;mee={los:o?.S?.los,weg:o?.S?.weg};if(o?.versie==VERSIE){old={...fresh(),...o.S};plek=o.plek}}catch{}
+let old=null,plek=null,ronde=0,mee={};$('plaatjedicht').onclick=()=>$('plaatje').hidden=true;try{const o=JSON.parse(localStorage.getItem(KEY));ronde=o?.S?.loop||0;mee={los:o?.S?.los,weg:o?.S?.weg};if(o?.versie==VERSIE){old={...fresh(),...o.S};if(o.S.tas===undefined){old.tas=(o.S.flessen||0)/5|0;old.inge=(o.S.geld||0)*2}plek=o.plek}}catch{}
 $('start').onclick=()=>begin(fresh(ronde,mee));
 // ?einde: rechtstreeks naar het echte einde kijken, zonder je eigen spel aan te raken
 if(proef){old=null;$('start').textContent='Bekijk het echte einde';$('how').textContent='Je eigen spel blijft bewaard.';$('start').onclick=()=>begin({...fresh(2,{los:{maal:1,zooi:1,broers:1}}),area:'glas',bus:1,form:1,sap:3,tijd:1260,mis:3,hints:2})}
