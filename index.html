@@ -40,11 +40,12 @@
 <div id="pauze" role="dialog" aria-label="Pauze" hidden><div><h2>Pauze</h2><p id="pztekst"></p><button id="pzdoor">Verder</button>
   <button id="pzherrie" class="pzk">Teringherrie: aan</button><button id="pzgeluid" class="pzk">Al het geluid: aan</button><button id="pzstop">Opslaan en naar het begin</button></div></div>
 
-<div id="title">
+<div id="title" class="laden">
   <div id="frame"><img id="pic" src="assets/schilderij.jpg" alt="Schilderij van het plein in Naaldwijk met de Oude Kerk, het raadhuis en een vrouw in dracht"><svg id="ik" hidden viewBox="0 0 40 100" aria-label="Jij, in het schilderij"><g fill="#2c3a44"><path d="M11 32q9-9 18 0l3 32-5 1-2-14 0 47H21l-1-28-2 28h-5l0-47-2 14-5-1z"/><path fill="#5b4632" d="M13 14q7-11 14 0v9q-7 6-14 0z"/><path fill="#8d3f2a" d="M10 40h20v14H10z" opacity=".85"/></g></svg></div>
   <div id="plaque">
     <h1>Ontsnap uit het Westland</h1>
     <p id="sub">Olieverf, tomaten en slechte beslissingen. Een klein halfuur. Grof taalgebruik en zwarte humor, 16+.</p>
+    <div id="laad" role="progressbar" aria-label="Laden" aria-valuemin="0" aria-valuemax="100"><i></i><b>De verf droogt nog…</b></div>
     <button id="start" disabled>De verf droogt nog…</button>
     <button id="deel" hidden>Deel je uitslag</button>
     <button id="cont" hidden>Verder waar je vastzat</button>
@@ -52,6 +53,16 @@
   </div>
 </div>
 <div id="plaatje" role="dialog" aria-label="Je uitslag" hidden><img alt="Je uitslag als schilderij"><p>Houd het plaatje ingedrukt om het te bewaren.</p><button id="plaatjedicht">Sluiten</button></div>
-<script type="module" src="js/main.js"></script>
+<script>
+// laadbalk: telt binnengekomen bestanden mee naar grootte en kruipt daartussen langzaam door
+(()=>{const F={'vendor/three.min.js':765,'js/story.js':136,'js/world.js':119,'js/main.js':23,'js/mens.js':24,'js/audio.js':23,'js/kit.js':21,'js/paint.js':17,'js/praat.js':15,'js/uitslag.js':5},T=['De verf droogt nog…','Klinkers leggen…','Kasruiten tellen…','Eén Zwinkels zoekt korting op de stroom…','Tante Riek kijkt of je er al bent…','Barry heeft de laadbalk meegenomen. Nieuwe halen…'],som=Object.values(F).reduce((a,b)=>a+b),L=document.getElementById('laad'),i=L.querySelector('i'),b=L.querySelector('b');let in_=0,p=0,k=0,klaar=0;
+ const zet=(n,s)=>{if(n<p)return;p=n;L.setAttribute('aria-valuenow',Math.round(n));i.style.transition=`transform ${s}s cubic-bezier(.1,.7,.3,1)`;i.style.transform=`scaleX(${n/100})`};
+ const wissel=setInterval(()=>b.textContent=T[++k%T.length],1700);
+  window.laad=(n,s=.5)=>{klaar=1;zet(n,s);if(n>=100){clearInterval(wissel);b.textContent='Droog genoeg.';setTimeout(()=>document.getElementById('title').classList.remove('laden'),350)}};
+ window.laadfout=()=>{clearInterval(wissel);b.textContent='De verf is op. Ververs de pagina.';L.classList.add('fout')};
+ zet(12,6);const kan=document.createElement('link').relList?.supports?.('modulepreload');
+ // pas starten als alles binnen is en de balk weer beweegt: daarna rekent de telefoon even flink door
+ Promise.all(kan?Object.keys(F).map(f=>new Promise(r=>{const l=document.createElement('link');l.rel='modulepreload';l.href=f;l.onload=()=>{in_+=F[f];zet(12+in_/som*48,.6);r()};l.onerror=r;document.head.append(l)})):[]).then(()=>{zet(74,5);setTimeout(()=>import('./js/main.js').catch(e=>{laadfout();throw e}),90)})})();
+</script>
 </body>
 </html>

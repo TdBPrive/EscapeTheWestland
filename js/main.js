@@ -169,5 +169,6 @@ $('start').onclick=()=>begin(fresh(ronde,mee));
 // ?einde: rechtstreeks naar het echte einde kijken, zonder je eigen spel aan te raken
 if(proef){old=null;$('start').textContent='Bekijk het echte einde';$('how').textContent='Je eigen spel blijft bewaard.';$('start').onclick=()=>begin({...fresh(2,{los:{maal:1,zooi:1,broers:1}}),area:'glas',bus:1,form:1,sap:3,tijd:1260,mis:3,hints:2})}
 if(old&&(old.tijd>3||old.bus)){$('cont').hidden=false;$('cont').onclick=()=>begin(old,plek)}
-document.fonts?.ready.then(async()=>{await Promise.allSettled([document.fonts.load('20px Fell'),document.fonts.load('20px Alegreya')]);delete areas.plein;enter('plein');G.ready=true;$('start').disabled=false;$('start').textContent=proef?'Bekijk het echte einde':$('cont').hidden?'Stap het schilderij in':'Opnieuw beginnen'});
-if(!new URLSearchParams(location.search).has('stil'))requestAnimationFrame(loop);
+// eerst de balk laten tekenen, dan pas het zware werk: het plein bouwen en één keer schilderen
+const adem=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30))),stil=new URLSearchParams(location.search).has('stil');laad(76);
+(document.fonts?.ready||Promise.resolve()).then(async()=>{await Promise.allSettled([document.fonts?.load('20px Fell'),document.fonts?.load('20px Alegreya')]);laad(97,5);await adem();delete areas.plein;enter('plein');await adem();if(!stil)G.frame(.01);laad(100,.25);G.ready=true;$('start').disabled=false;$('start').textContent=proef?'Bekijk het echte einde':$('cont').hidden?'Stap het schilderij in':'Opnieuw beginnen';if(!stil)requestAnimationFrame(loop)}).catch(e=>{laadfout();throw e});
